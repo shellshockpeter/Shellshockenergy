@@ -1,22 +1,23 @@
 import React from "react";
 import { AbsoluteFill, random, useCurrentFrame } from "remotion";
 import {
-  DIMMED_TIERS,
   FACE_ZONE,
+  FLARE_COLOR,
   FX,
   HOOK,
   INGREDIENTS,
   ING_BY_ID,
+  DIMMED_TIERS,
   TIERS,
   TIER_COLOR,
+  TIER_LETTER,
   TUB_ZONE,
   slotIndex,
 } from "./data";
 import {
-  CARD_H,
-  CARD_W,
-  CENTER_BOTTOM,
   Geo,
+  HOLD,
+  HOLD_SCALE,
   cardStateAt,
   chipAt,
   clamp,
@@ -29,22 +30,16 @@ import {
   rowCenterY,
   rowFlareAt,
   slotCenterX,
-  smooth,
   targetOf,
 } from "./geometry";
 import { DISPLAY, SANS } from "./fonts";
-import {
-  IngredientCard,
-  OnDeckPill,
-  OverflowChip,
-  RowChip,
-  SpecularBorder,
-  glassStyle,
-} from "./Card";
-import { GOLD, NEON } from "./icons";
+import { GOLD, IngredientCard, OnDeckPill, OverflowChip, RowChip } from "./Card";
+import { ImagesCtx, useIngredientImages } from "./images";
 import { SlamGlow, SlamSparks, redTint } from "./Fx";
 
 export type TierOverlayProps = { DEBUG?: boolean };
+
+const FX_UNIT = 0.55; // burst/ring/spark size relative to the old full-screen chart
 
 // ───────────────────────── tier row ─────────────────────────
 const TierRow: React.FC<{ tier: (typeof TIERS)[number]; i: number; g: Geo; f: number }> = ({
@@ -53,16 +48,14 @@ const TierRow: React.FC<{ tier: (typeof TIERS)[number]; i: number; g: Geo; f: nu
   g,
   f,
 }) => {
-  const col = TIER_COLOR[tier];
   const dim = DIMMED_TIERS.includes(tier);
   const flare = rowFlareAt(tier, f);
+  const fc = FLARE_COLOR[tier];
   const y = g.rowsTop + i * (g.rowH + g.gap);
-  const tileInset = 8 * g.s;
+  const chip = g.rowH - 8;
   const placed = INGREDIENTS.filter((ing) => ing.tier === tier)
     .map((ing) => ({ ing, a: chipAt(ing, f) }))
     .filter((c) => c.a > 0);
-  const chipW = g.areaW / 2 - 8 * g.s;
-  const chipH = g.rowH * 0.62;
   return (
     <div
       style={{
@@ -71,84 +64,58 @@ const TierRow: React.FC<{ tier: (typeof TIERS)[number]; i: number; g: Geo; f: nu
         top: y,
         width: g.rowW,
         height: g.rowH,
-        ...glassStyle(g.radius, 24),
-        background: `linear-gradient(100deg, ${col}${dim ? "10" : "26"}, rgba(255,255,255,0.05) 38%, rgba(255,255,255,0.06)), rgba(12,14,18,0.34)`,
-        opacity: dim ? 0.42 : 1,
+        background: "#363636",
+        opacity: dim ? 0.45 : 1,
       }}
     >
-      <SpecularBorder radius={g.radius} width={Math.max(1, 1.2 * g.s * 2)} />
-      {/* tier-colored flare */}
+      {/* flat tier tile */}
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: g.tileW,
+          height: g.rowH,
+          background: TIER_COLOR[tier],
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          fontFamily: DISPLAY,
+          fontSize: g.rowH * 0.58,
+          lineHeight: 1,
+          color: TIER_LETTER[tier],
+          paddingRight: g.rowH * 0.05,
+        }}
+      >
+        {tier}
+      </div>
+      {placed.slice(0, 2).map(({ ing, a }) => (
+        <div
+          key={ing.id}
+          style={{
+            position: "absolute",
+            left: slotCenterX(g, slotIndex(ing)) - g.rowX - chip / 2,
+            top: 4,
+          }}
+        >
+          <RowChip ing={ing} size={chip} appear={a} />
+        </div>
+      ))}
+      {placed.length > 2 && (
+        <div style={{ position: "absolute", right: 6, top: 4 }}>
+          <OverflowChip n={placed.length - 2} size={chip} />
+        </div>
+      )}
       {flare > 0 && (
         <div
           style={{
             position: "absolute",
             inset: 0,
-            borderRadius: g.radius,
-            border: `${Math.max(1.5, 4 * g.s)}px solid ${col}`,
-            boxShadow: `0 0 ${34 * g.s}px ${col}, inset 0 0 ${40 * g.s}px ${col}88`,
+            border: `3px solid ${fc}`,
+            boxShadow: `0 0 18px ${fc}, inset 0 0 22px ${fc}88`,
             opacity: flare,
           }}
         />
-      )}
-      {/* tier letter tile */}
-      <div
-        style={{
-          position: "absolute",
-          left: tileInset,
-          top: tileInset,
-          width: g.tileW - tileInset,
-          height: g.rowH - tileInset * 2,
-          borderRadius: g.radius * 0.7,
-          background: "linear-gradient(160deg, rgba(255,255,255,0.12), rgba(0,0,0,0.35))",
-          boxShadow: `inset 0 0 ${30 * g.s}px ${col}aa, inset 0 1px 0 rgba(255,255,255,0.4), 0 0 ${12 * g.s}px ${col}44`,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <div
-          style={{
-            fontFamily: DISPLAY,
-            fontSize: g.rowH * 0.6,
-            lineHeight: 1,
-            background: `linear-gradient(180deg, #ffffff 0%, ${col} 52%, ${col}99 100%)`,
-            WebkitBackgroundClip: "text",
-            backgroundClip: "text",
-            color: "transparent",
-            filter: `drop-shadow(0 ${2 * g.s}px ${6 * g.s}px ${col}99)`,
-            paddingRight: g.rowH * 0.06,
-          }}
-        >
-          {tier}
-        </div>
-      </div>
-      {/* chips */}
-      {placed.slice(0, 2).map(({ ing, a }) => {
-        const slot = slotIndex(ing);
-        const cx = slotCenterX(g, slot) - g.rowX;
-        return (
-          <div
-            key={ing.id}
-            style={{
-              position: "absolute",
-              left: cx - chipW / 2,
-              top: (g.rowH - chipH) / 2,
-            }}
-          >
-            <RowChip ing={ing} w={chipW} h={chipH} s={g.s} appear={a} />
-          </div>
-        );
-      })}
-      {placed.length > 2 && (
-        <div
-          style={{
-            position: "absolute",
-            right: 10 * g.s,
-            top: (g.rowH - chipH) / 2,
-          }}
-        >
-          <OverflowChip n={placed.length - 2} h={chipH} />
-        </div>
       )}
     </div>
   );
@@ -156,21 +123,11 @@ const TierRow: React.FC<{ tier: (typeof TIERS)[number]; i: number; g: Geo; f: nu
 
 // ───────────────────────── chart ─────────────────────────
 const Chart: React.FC<{ g: Geo; f: number }> = ({ g, f }) => {
-  const { rect, p, t } = g;
-  const panelR = lerp(44, 22, t) * g.z;
-  // slow drifting light blobs (inside the chart only)
-  const blobs = [
-    { c: "255,201,74", x: 0.2 + 0.18 * Math.sin(f / 170), y: 0.25 + 0.12 * Math.cos(f / 130), r: 0.7 },
-    { c: "70,255,122", x: 0.8 + 0.14 * Math.cos(f / 150), y: 0.62 + 0.16 * Math.sin(f / 190), r: 0.62 },
-    { c: "255,201,74", x: 0.5 + 0.2 * Math.sin(f / 210 + 2), y: 0.92 + 0.06 * Math.cos(f / 160), r: 0.55 },
-  ];
-  // very subtle idle shimmer once the final corner state is reached
-  const shimmerOn = f >= 3517 + 14;
-  const sh = shimmerOn ? ((f - 3531) % 240) / 240 : -1;
-  const titleSize = g.headerH * 0.33;
-  const subOp = 1 - smooth(t * 2);
+  const { rect } = g;
+  // very subtle idle shimmer once the final stretch begins
+  const sh = f >= 3517 ? ((f - 3517) % 240) / 240 : -1;
   return (
-    <div style={{ opacity: p.vis < 1 ? p.vis : undefined }}>
+    <>
       <div
         style={{
           position: "absolute",
@@ -178,89 +135,48 @@ const Chart: React.FC<{ g: Geo; f: number }> = ({ g, f }) => {
           top: rect.y,
           width: rect.w,
           height: rect.h,
-          borderRadius: panelR,
+          background: "#1B1A1A",
+          boxShadow: "0 6px 24px rgba(0,0,0,0.5)",
           overflow: "hidden",
-          background: "rgba(8,10,14,0.34)",
-          boxShadow: "0 18px 60px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(255,255,255,0.08)",
         }}
       >
-        {blobs.map((b, i) => (
-          <div
-            key={i}
-            style={{
-              position: "absolute",
-              left: `${(b.x - b.r / 2) * 100}%`,
-              top: `${(b.y - b.r / 2) * 100}%`,
-              width: `${b.r * 100}%`,
-              height: `${b.r * 100 * (rect.w / rect.h)}%`,
-              borderRadius: "50%",
-              background: `radial-gradient(circle, rgba(${b.c},0.34) 0%, rgba(${b.c},0) 68%)`,
-            }}
-          />
-        ))}
         {sh >= 0 && (
           <div
             style={{
               position: "absolute",
               top: 0,
               bottom: 0,
-              width: "28%",
-              left: `${lerp(-40, 120, sh)}%`,
+              width: "22%",
+              left: `${lerp(-30, 120, sh)}%`,
               background:
-                "linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,230,160,0.07) 50%, rgba(255,255,255,0) 100%)",
+                "linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0) 100%)",
               transform: "skewX(-18deg)",
             }}
           />
         )}
       </div>
-      <SpecularFrame g={g} radius={panelR} />
-      {/* header */}
       <div
         style={{
           position: "absolute",
-          left: rect.x + g.pad + 6 * g.z,
+          left: rect.x + g.pad + 4,
           top: rect.y + g.pad,
           height: g.headerH,
           display: "flex",
-          flexDirection: "column",
-          justifyContent: "center",
+          alignItems: "center",
+          fontFamily: DISPLAY,
+          fontSize: 24,
+          letterSpacing: 1,
+          color: "#fff",
+          whiteSpace: "nowrap",
         }}
       >
-        {subOp > 0.02 && (
-          <div
-            style={{
-              fontFamily: DISPLAY,
-              fontSize: titleSize * 0.5,
-              color: GOLD,
-              letterSpacing: 4,
-              opacity: subOp,
-              marginBottom: titleSize * 0.12 * subOp,
-              height: titleSize * 0.5 * subOp * 1.1,
-              overflow: "hidden",
-            }}
-          >
-            SHELL SHOCK
-          </div>
-        )}
-        <div
-          style={{
-            fontFamily: DISPLAY,
-            fontSize: titleSize,
-            lineHeight: 1,
-            color: "#fff",
-            letterSpacing: 1,
-            textShadow: `0 0 ${14 * g.z}px rgba(255,201,74,0.4)`,
-            whiteSpace: "nowrap",
-          }}
-        >
-          INGREDIENT TIER LIST
-        </div>
+        INGREDIENT TIER LIST
       </div>
       {TIERS.map((tier, i) => (
         <TierRow key={tier} tier={tier} i={i} g={g} f={f} />
       ))}
       {INGREDIENTS.map((ing) => {
-        const o = deckPillAt(ing, f, g);
+        const o = deckPillAt(ing, f);
         if (o <= 0) return null;
         return (
           <OnDeckPill
@@ -275,24 +191,9 @@ const Chart: React.FC<{ g: Geo; f: number }> = ({ g, f }) => {
           />
         );
       })}
-    </div>
+    </>
   );
 };
-
-const SpecularFrame: React.FC<{ g: Geo; radius: number }> = ({ g, radius }) => (
-  <div
-    style={{
-      position: "absolute",
-      left: g.rect.x,
-      top: g.rect.y,
-      width: g.rect.w,
-      height: g.rect.h,
-      pointerEvents: "none",
-    }}
-  >
-    <SpecularBorder radius={radius} width={Math.max(1, 2 * g.z)} top={0.3} bottom={0.06} />
-  </div>
-);
 
 // ───────────────────────── hook (creatine fake-out) ─────────────────────────
 const SPLIT_R = "1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0";
@@ -304,15 +205,16 @@ const HookCard: React.FC<{ g: Geo; f: number }> = ({ g, f }) => {
   const land = HOOK.chartIn + 10;
   const vanish = HOOK.reject + HOOK.glitchFrames;
   if (f < HOOK.chartIn || f >= vanish) return null;
-  const tgt = { x: g.areaX + g.areaW / 2, y: rowCenterY(g, 0) };
+  const tgt = { x: slotCenterX(g, 0), y: rowCenterY(g, 0) };
   const sp = prog(f, HOOK.chartIn, 10);
   const at = (k: number) => easeIn(clamp(sp - k));
   const mk = (k: number) => ({
-    x: lerp(CENTER_BOTTOM.x, tgt.x, at(k)),
-    y: lerp(CENTER_BOTTOM.y, tgt.y, at(k)),
+    x: lerp(HOLD.x, tgt.x, at(k)),
+    y: lerp(HOLD.y, tgt.y, at(k)),
   });
   const main = mk(0);
-  const sc = g.cardScale * (f >= land ? 1 + 0.18 * (1 - easeOut(prog(f, land, 6))) : 0.9);
+  const base = lerp(HOLD_SCALE, g.landScale, easeIn(sp));
+  const sc = base * (f >= land ? 1 + 0.18 * (1 - easeOut(prog(f, land, 6))) : 1);
   const glitching = f >= HOOK.reject;
   const gAge = f - HOOK.reject;
   const flash = glitching ? 0.5 * (1 - gAge / HOOK.glitchFrames) : 0;
@@ -329,23 +231,22 @@ const HookCard: React.FC<{ g: Geo; f: number }> = ({ g, f }) => {
         [3, 2, 1].map((k) => {
           const q = mk(k * 0.07);
           return (
-            <div key={k} style={{ position: "absolute", inset: 0, opacity: 0.2 * (4 - k) * 0.5 }}>
-              <IngredientCard ing={ing} frame={f} x={q.x} y={q.y} scale={g.cardScale * 0.9} glass={false} />
+            <div key={k} style={{ position: "absolute", inset: 0, opacity: 0.1 * (4 - k) }}>
+              <IngredientCard ing={ing} frame={f} x={q.x} y={q.y} scale={base} />
             </div>
           );
         })}
-      {!glitching && (
-        <IngredientCard ing={ing} frame={f} x={main.x} y={main.y} scale={sc} aura={1} />
-      )}
+      {!glitching && <IngredientCard ing={ing} frame={f} x={main.x} y={main.y} scale={sc} aura={1} />}
       {glitching && (
         <>
           {[
-            { id: "split-r", dx: -12, dy: 0, slice: false },
-            { id: "split-g", dx: 0, dy: 0, slice: false },
-            { id: "split-b", dx: 12, dy: 0, slice: false },
-            { id: "", dx: 0, dy: 0, slice: true },
+            { id: "split-r", dx: -8 },
+            { id: "split-g", dx: 0 },
+            { id: "split-b", dx: 8 },
+            { id: "", dx: 0 },
           ].map((c, i) => {
-            const jx = c.slice ? (random(`gl-x-${f}`) - 0.5) * 70 : (random(`gl-j-${f}-${i}`) - 0.5) * 8;
+            const slice = i === 3;
+            const jx = slice ? (random(`gl-x-${f}`) - 0.5) * 36 : (random(`gl-j-${f}-${i}`) - 0.5) * 4;
             const a = random(`gl-a-${f}`) * 60;
             const b = 100 - a - (10 + random(`gl-b-${f}`) * 22);
             return (
@@ -356,7 +257,7 @@ const HookCard: React.FC<{ g: Geo; f: number }> = ({ g, f }) => {
                   inset: 0,
                   filter: c.id ? `url(#${c.id})` : undefined,
                   mixBlendMode: "screen",
-                  clipPath: c.slice ? `inset(${a}% 0 ${b}% 0)` : undefined,
+                  clipPath: slice ? `inset(${a}% 0 ${b}% 0)` : undefined,
                   opacity: 1 - (gAge / (HOOK.glitchFrames + 1)) * 0.8,
                 }}
               >
@@ -364,10 +265,8 @@ const HookCard: React.FC<{ g: Geo; f: number }> = ({ g, f }) => {
                   ing={ing}
                   frame={f}
                   x={main.x + c.dx * (1 + gAge * 0.35) + jx}
-                  y={main.y + c.dy}
+                  y={main.y}
                   scale={sc}
-                  aura={0}
-                  glass={false}
                 />
               </div>
             );
@@ -396,16 +295,12 @@ const overlapOf = (
 ) => {
   const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
   const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
-  return w > 0 && h > 0 ? { w, h } : null;
+  return w > 0.5 && h > 0.5 ? { w, h } : null;
 };
 
 const Debug: React.FC<{ g: Geo; f: number }> = ({ g, f }) => {
-  const ov = g.p.vis > 0 && g.t > 0.98 ? overlapOf(g.rect, FACE_ZONE) : null;
-  const box = (
-    r: { x: number; y: number; w: number; h: number },
-    c: string,
-    label: string,
-  ) => (
+  const ov = overlapOf(g.rect, FACE_ZONE);
+  const box = (r: { x: number; y: number; w: number; h: number }, c: string, label: string) => (
     <div
       style={{
         position: "absolute",
@@ -443,7 +338,7 @@ const Debug: React.FC<{ g: Geo; f: number }> = ({ g, f }) => {
           padding: "6px 12px",
         }}
       >
-        f{f} · chart {Math.round(g.rect.x)},{Math.round(g.rect.y)} {Math.round(g.rect.w)}×{Math.round(g.rect.h)} ·{" "}
+        f{f} · chart {Math.round(g.rect.w)}×{Math.round(g.rect.h)} ·{" "}
         {ov ? `OVERLAPS FACE ZONE by ${Math.round(ov.w)}×${Math.round(ov.h)}px` : "clear of face zone"}
       </div>
     </>
@@ -454,110 +349,95 @@ const Debug: React.FC<{ g: Geo; f: number }> = ({ g, f }) => {
 export const TierOverlay: React.FC<TierOverlayProps> = ({ DEBUG = false }) => {
   const f = useCurrentFrame();
   const g = geoAt(f);
-  const { p } = g;
+  const images = useIngredientImages();
 
   return (
-    <AbsoluteFill style={{ overflow: "hidden" }}>
-      {/* scrim — only in the full state; the ONLY thing allowed to cover the video */}
-      {p.scrim > 0.001 && (
-        <AbsoluteFill
-          style={{
-            background: "rgba(4,5,8,0.5)",
-            backdropFilter: "blur(14px)",
-            WebkitBackdropFilter: "blur(14px)",
-            opacity: p.scrim,
-          }}
-        />
-      )}
+    <ImagesCtx.Provider value={images}>
+      <AbsoluteFill style={{ overflow: "hidden" }}>
+        <Chart g={g} f={f} />
 
-      {p.vis > 0.001 && <Chart g={g} f={f} />}
-
-      {/* slam burst + ring (behind cards) */}
-      {INGREDIENTS.map((ing) => {
-        const age = f - ing.slam;
-        if (age < 0 || age >= FX.rowFlare) return null;
-        const t = targetOf(g, ing);
-        return <SlamGlow key={`g-${ing.id}`} ing={ing} age={age} cx={t.x} cy={t.y} u={g.u} />;
-      })}
-      {f >= HOOK.chartIn + 10 && f < HOOK.chartIn + 10 + FX.burst && (
-        <SlamGlow
-          ing={ING_BY_ID.creatine}
-          age={f - (HOOK.chartIn + 10)}
-          cx={g.areaX + g.areaW / 2}
-          cy={rowCenterY(g, 0)}
-          u={g.u}
-          intensity={0.55}
-        />
-      )}
-
-      {/* F-tier red tint */}
-      {INGREDIENTS.filter((i) => i.tier === "F").map((ing) => {
-        const a = redTint(f - ing.slam);
-        return a > 0 ? (
-          <div
-            key={`t-${ing.id}`}
-            style={{
-              position: "absolute",
-              left: g.rect.x,
-              top: g.rect.y,
-              width: g.rect.w,
-              height: g.rect.h,
-              borderRadius: 22 * g.z,
-              background: `rgba(255,40,60,${a})`,
-              mixBlendMode: "screen",
-            }}
+        {/* slam burst + ring (behind cards) */}
+        {INGREDIENTS.map((ing) => {
+          const age = f - ing.slam;
+          if (age < 0 || age >= FX.rowFlare) return null;
+          const t = targetOf(g, ing);
+          return <SlamGlow key={`g-${ing.id}`} ing={ing} age={age} cx={t.x} cy={t.y} u={FX_UNIT} />;
+        })}
+        {f >= HOOK.chartIn + 10 && f < HOOK.chartIn + 10 + FX.burst && (
+          <SlamGlow
+            ing={ING_BY_ID.creatine}
+            age={f - (HOOK.chartIn + 10)}
+            cx={slotCenterX(g, 0)}
+            cy={rowCenterY(g, 0)}
+            u={FX_UNIT}
+            intensity={0.55}
           />
-        ) : null;
-      })}
+        )}
 
-      {/* hook */}
-      {f >= HOOK.chartIn && f < HOOK.chartFadeStart + HOOK.chartFadeFrames && p.vis > 0 && (
+        {/* F-tier red tint over the chart */}
+        {INGREDIENTS.filter((i) => i.tier === "F").map((ing) => {
+          const a = redTint(f - ing.slam);
+          return a > 0 ? (
+            <div
+              key={`t-${ing.id}`}
+              style={{
+                position: "absolute",
+                left: g.rect.x,
+                top: g.rect.y,
+                width: g.rect.w,
+                height: g.rect.h,
+                background: `rgba(255,40,60,${a})`,
+                mixBlendMode: "screen",
+              }}
+            />
+          ) : null;
+        })}
+
+        {/* hook */}
         <HookCard g={g} f={f} />
-      )}
 
-      {/* ingredient cards */}
-      {INGREDIENTS.map((ing) => {
-        const s = cardStateAt(ing, f, g);
-        if (!s) return null;
-        return (
-          <IngredientCard
-            key={ing.id}
-            ing={ing}
-            frame={f}
-            x={s.x + s.vib.x}
-            y={s.y + s.vib.y}
-            scale={s.scale}
-            opacity={s.opacity}
-            aura={s.aura}
-            ghost={s.ghost}
-          />
-        );
-      })}
+        {/* ingredient cards */}
+        {INGREDIENTS.map((ing) => {
+          const s = cardStateAt(ing, f, g);
+          if (!s) return null;
+          return (
+            <IngredientCard
+              key={ing.id}
+              ing={ing}
+              frame={f}
+              x={s.x + s.vib.x}
+              y={s.y + s.vib.y}
+              scale={s.scale}
+              opacity={s.opacity}
+              aura={s.aura}
+              ghost={s.ghost}
+            />
+          );
+        })}
 
-      {/* sparks / cracks (above cards) */}
-      {INGREDIENTS.map((ing) => {
-        const age = f - ing.slam;
-        if (age < 0 || age >= FX.sparks + 1) return null;
-        const t = targetOf(g, ing);
-        return (
-          <SlamSparks
-            key={`s-${ing.id}`}
-            ing={ing}
-            age={age}
-            cx={t.x}
-            cy={t.y}
-            u={g.u}
-            f={ing.tier === "F"}
-            rowW={g.rowW}
-            rowH={g.rowH}
-          />
-        );
-      })}
+        {/* sparks / cracks (above cards) */}
+        {INGREDIENTS.map((ing) => {
+          const age = f - ing.slam;
+          if (age < 0 || age >= FX.sparks + 1) return null;
+          const t = targetOf(g, ing);
+          return (
+            <SlamSparks
+              key={`s-${ing.id}`}
+              ing={ing}
+              age={age}
+              cx={t.x}
+              cy={t.y}
+              u={FX_UNIT}
+              f={ing.tier === "F"}
+              rowW={g.rowW}
+              rowH={g.rowH}
+            />
+          );
+        })}
 
-      {DEBUG && <Debug g={g} f={f} />}
-    </AbsoluteFill>
+        {DEBUG && <Debug g={g} f={f} />}
+      </AbsoluteFill>
+    </ImagesCtx.Provider>
   );
 };
-void CARD_H;
-void CARD_W;
-void NEON;
+void GOLD;

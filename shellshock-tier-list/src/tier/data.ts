@@ -10,7 +10,23 @@ export const H = 1920;
 export const TIERS = ["S", "A", "B", "C", "D", "E", "F"] as const;
 export type Tier = (typeof TIERS)[number];
 
+// Flat colours sampled from the reference tier-list image.
 export const TIER_COLOR: Record<Tier, string> = {
+  S: "#E05534",
+  A: "#F2AA48",
+  B: "#F7CF51",
+  C: "#50AB64",
+  D: "#4597F7",
+  E: "#8C4BF6",
+  F: "#E856F7",
+};
+// Letter colour on each flat tile (reference image: dark on A/B, white elsewhere)
+export const TIER_LETTER: Record<Tier, string> = {
+  S: "#fff", A: "#2a2a2a", B: "#2a2a2a", C: "#fff", D: "#fff", E: "#fff", F: "#fff",
+};
+
+// Row-border flare colours at the slam (S gold, A amber, B lime, F red)
+export const FLARE_COLOR: Record<Tier, string> = {
   S: "#FFD25A",
   A: "#FF9F1C",
   B: "#C6F432",
@@ -38,12 +54,11 @@ export type Ingredient = {
   tier: Tier;
   dose?: string;
   // cue frames
-  fullStart: number; // chart goes full
-  cornerStart: number; // chart eases to corner
+  fullStart: number; // card pops in (hold spot)
+  cornerStart: number; // card leaves the hold spot (becomes the ON DECK chip)
   launch: number; // card launches toward its row
   slam: number; // card lands (exact)
   deck: boolean; // sits as ON DECK chip in the header while chart is corner
-  punch?: [number, number, number]; // start, peak, end (1.35x corner punch-in)
   ghost?: {
     start: number; // ghost flies from chip, hovers over B
     slideUp: number; // ghost slides up to A
@@ -63,7 +78,6 @@ export const INGREDIENTS: Ingredient[] = [
     launch: 301,
     slam: 311,
     deck: true,
-    punch: [302, 311, 338],
   },
   {
     id: "caffeine",
@@ -99,7 +113,6 @@ export const INGREDIENTS: Ingredient[] = [
     launch: 2675,
     slam: 2685,
     deck: true,
-    punch: [2676, 2685, 2712],
     ghost: {
       start: 2276,
       slideUp: 2337,
@@ -141,40 +154,11 @@ export const ING_BY_ID = Object.fromEntries(
 export const slotIndex = (ing: Ingredient): number =>
   INGREDIENTS.filter((o) => o.tier === ing.tier && o.slam < ing.slam).length;
 
-export type ChartState = "hidden" | "hook-full" | "full" | "corner";
-export type Segment = { from: number; to: number; state: ChartState };
-
-// STATE TRACK (start inclusive, end exclusive) — verbatim from the cue sheet.
-export const SEGMENTS: Segment[] = [
-  { from: 0, to: 18, state: "hidden" },
-  { from: 18, to: 126, state: "hook-full" },
-  { from: 126, to: 146, state: "hidden" },
-  { from: 146, to: 183, state: "full" },
-  { from: 183, to: 681, state: "corner" },
-  { from: 681, to: 795, state: "full" },
-  { from: 795, to: 1489, state: "corner" },
-  { from: 1489, to: 1530, state: "full" },
-  { from: 1530, to: 2108, state: "corner" },
-  { from: 2108, to: 2179, state: "full" },
-  { from: 2179, to: 2791, state: "corner" },
-  { from: 2791, to: 2895, state: "full" },
-  { from: 2895, to: 3428, state: "corner" },
-  { from: 3428, to: 3517, state: "full" },
-  { from: 3517, to: TOTAL_FRAMES, state: "corner" },
-];
-
-// Transition lengths
-export const T_HIDDEN_TO_FULL = 12;
-export const T_FULL_TO_CORNER = 14; // spring damping 18, stiffness 140
-export const T_CORNER_TO_FULL = 12;
-
 // HOOK (Creatine fake-out)
 export const HOOK = {
   chartIn: 18,
   reject: 108,
   glitchFrames: 6,
-  chartFadeStart: 126,
-  chartFadeFrames: 10,
 };
 
 // Slam FX timings
@@ -188,18 +172,12 @@ export const FX = {
   rowFlare: 20,
   chipAt: 8, // card shrinks into chip at slam+8
   chipDur: 6,
-  punchScale: 1.35,
 };
 
-// Corner box (fractions of 1080x1920): left 5.5%, top 10.5%, 41% x 17%
-export const CORNER = {
-  x: W * 0.055,
-  y: H * 0.105,
-  w: W * 0.41,
-  h: H * 0.17,
-};
-// Full-state chart rect (covers the screen)
-export const FULL = { x: 20, y: 24, w: W - 40, h: H - 48 };
+// The chart is ALWAYS on screen, filling the top portion of the video
+// (above the face zone, which starts 27% down the frame).
+// 6px shorter than the face-zone start so the 6px slam shake can never touch it.
+export const CHART = { x: 0, y: 0, w: W, h: Math.round(H * 0.27) - 6 };
 
 // Debug zones (fractions)
 export const FACE_ZONE = {

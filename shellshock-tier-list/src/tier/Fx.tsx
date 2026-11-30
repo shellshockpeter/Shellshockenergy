@@ -2,7 +2,7 @@ import React from "react";
 import { random } from "remotion";
 import { FX, Ingredient, W, H } from "./data";
 import { clamp, easeOut } from "./geometry";
-import { GOLD } from "./icons";
+import { GOLD } from "./Card";
 
 type Props = {
   ing: Ingredient;
