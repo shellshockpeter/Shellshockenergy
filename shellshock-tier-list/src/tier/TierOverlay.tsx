@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill, random, useCurrentFrame } from "remotion";
 import {
   FACE_ZONE,
+  IG_TOP_SAFE,
   FLARE_COLOR,
   FX,
   HOOK,
@@ -323,6 +324,7 @@ const Debug: React.FC<{ g: Geo; f: number }> = ({ g, f }) => {
   );
   return (
     <>
+      {box({ x: 0, y: 0, w: 1080, h: IG_TOP_SAFE }, "#FFC94A", "INSTAGRAM REELS HEADER (keep clear)")}
       {box(FACE_ZONE, "#00E5FF", "FACE ZONE")}
       {box(TUB_ZONE, "#FF4DFF", "PRODUCT TUB ZONE")}
       <div

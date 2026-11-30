@@ -174,10 +174,12 @@ export const FX = {
   chipDur: 6,
 };
 
-// The chart is ALWAYS on screen, filling the top portion of the video
-// (above the face zone, which starts 27% down the frame).
-// 6px shorter than the face-zone start so the 6px slam shake can never touch it.
-export const CHART = { x: 0, y: 0, w: W, h: Math.round(H * 0.27) - 6 };
+// The chart is ALWAYS on screen, pinned near the top of the video.
+// CHART_TOP keeps it clear of the Instagram Reels header ("Friends / For you"):
+// Meta's safe zone is the top ~14% of the frame (270px).
+export const IG_TOP_SAFE = 270;
+export const CHART_TOP = IG_TOP_SAFE;
+export const CHART = { x: 0, y: CHART_TOP, w: W, h: 512 };
 
 // Debug zones (fractions)
 export const FACE_ZONE = {

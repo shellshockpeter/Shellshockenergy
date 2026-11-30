@@ -50,7 +50,7 @@ export type Geo = {
 export const CARD_W = 220; // product-photo card (portrait)
 export const CARD_H = 260;
 // Where a card waits, just under the chart and LEFT of the face zone (x < 46%).
-export const HOLD = { x: 262, y: 650 };
+export const HOLD = { x: 262, y: CHART.y + CHART.h + 150 };
 export const HOLD_SCALE = 0.9;
 
 export const geoAt = (f: number): Geo => {
