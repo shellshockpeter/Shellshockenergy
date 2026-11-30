@@ -1,53 +1,47 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
-import { Img, staticFile, useDelayRender } from "remotion";
+import React, { createContext, useContext, useMemo } from "react";
+import { Img, getStaticFiles } from "remotion";
 import { INGREDIENTS, IngId } from "./data";
 import { DISPLAY } from "./fonts";
 
-// Product photos live in public/ingredients/<id>.<png|jpg|jpeg|webp>
-//   creatine, caffeine, alphagpc, betaalanine, tyrosine, tongkat
-const EXTS = ["png", "jpg", "jpeg", "webp"];
+// Ingredient photos are found in public/ automatically:
+//  1) a file named after the ingredient anywhere in public/ (e.g. public/ingredients/tongkat.png)
+//     ids: creatine, caffeine, alphagpc, betaalanine, tyrosine, tongkat
+//  2) otherwise the Mac screenshots you dropped in public/, matched by their timestamp.
+//     To change which screenshot is which ingredient, edit this table (one line each).
+const SCREENSHOT_TIME: Record<IngId, string> = {
+  tongkat: "at 1.40.28",
+  creatine: "at 1.41.23",
+  betaalanine: "at 1.42.06",
+  alphagpc: "at 1.42.48",
+  caffeine: "at 1.43.48",
+  tyrosine: "at 1.44",
+};
+
+const IMG = /\.(png|jpe?g|webp)$/i;
+// Mac screenshot names use odd space characters; compare with all spaces normalised.
+const norm = (s: string) => s.replace(/[\s  ]+/g, " ");
 
 export type ImageMap = Record<IngId, string | null>;
 const empty = Object.fromEntries(INGREDIENTS.map((i) => [i.id, null])) as ImageMap;
 export const ImagesCtx = createContext<ImageMap>(empty);
 
-const probe = async (path: string) => {
-  try {
-    const r = await fetch(staticFile(path), { headers: { Range: "bytes=0-0" } });
-    const type = r.headers.get("content-type") ?? "";
-    return r.ok && type.startsWith("image");
-  } catch {
-    return false;
-  }
-};
-
-/** Finds each ingredient's photo once. Missing photo → null (text placeholder, never a crash). */
-export const useIngredientImages = (): ImageMap => {
-  const { delayRender, continueRender } = useDelayRender();
-  const [handle] = useState(() => delayRender("looking for ingredient photos"));
-  const [map, setMap] = useState<ImageMap>(empty);
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      const out = { ...empty };
-      for (const ing of INGREDIENTS) {
-        for (const ext of EXTS) {
-          const path = `ingredients/${ing.id}.${ext}`;
-          if (await probe(path)) {
-            out[ing.id] = staticFile(path);
-            break;
-          }
-        }
-      }
-      if (alive) setMap(out);
-      continueRender(handle);
-    })();
-    return () => {
-      alive = false;
-    };
-  }, [continueRender, handle]);
-  return map;
-};
+export const useIngredientImages = (): ImageMap =>
+  useMemo(() => {
+    const files = getStaticFiles().filter((f) => IMG.test(f.name));
+    const out = { ...empty };
+    for (const ing of INGREDIENTS) {
+      const byName = files.find(
+        (f) => f.name.replace(/^.*\//, "").replace(IMG, "").toLowerCase() === ing.id,
+      );
+      const byTime = files.find(
+        (f) =>
+          norm(f.name).includes("Screenshot") &&
+          norm(f.name).includes(SCREENSHOT_TIME[ing.id]),
+      );
+      out[ing.id] = (byName ?? byTime)?.src ?? null;
+    }
+    return out;
+  }, []);
 
 /** The ingredient's product photo, contained in its box (placeholder text if the file is missing). */
 export const IngredientImage: React.FC<{ id: IngId; short: string }> = ({ id, short }) => {
