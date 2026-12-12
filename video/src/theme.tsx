@@ -19,7 +19,7 @@ export const METAL_D =
   "linear-gradient(135deg,#ffffff 0%,#b9b9c1 35%,#4a4a52 70%,#d8d8de 100%)";
 
 export const glow = (r = 1, a = 0.55) =>
-  `drop-shadow(0 0 ${8 * r}px rgba(255,255,255,${a})) drop-shadow(0 0 ${28 * r}px rgba(255,255,255,${a * 0.5}))`;
+  `drop-shadow(0 0 ${12 * r}px rgba(255,255,255,${a * 0.8}))`;
 
 /** Gradient-filled display text with a white glow. */
 export const Metal: React.FC<{

@@ -21,7 +21,10 @@ export const usePop = (dur: number, delay = 0) => {
     enter,
     opacity: clamp01(frame / 4) * vis,
     transform: `translateY(${(1 - enter) * 60 + out * -20}px) scale(${0.86 + 0.14 * enter - out * 0.06})`,
-    filter: `blur(${(1 - clamp01(frame / 8)) * 10 + out * 6}px)`,
+    filter: (() => {
+      const b = (1 - clamp01(frame / 8)) * 10 + out * 6;
+      return b < 0.3 ? "none" : `blur(${b.toFixed(2)}px)`;
+    })(),
   };
 };
 
