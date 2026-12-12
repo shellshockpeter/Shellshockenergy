@@ -1,0 +1,130 @@
+import React from "react";
+import { AbsoluteFill, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { Bolt, Cordy, Flame, Mane, Molecule } from "./Icons";
+import { StatCard, StatTile } from "./StatCard";
+import { HookCaption, StickPull } from "./StickPull";
+import { Thermo } from "./Thermo";
+import { C, clamp01 } from "./theme";
+import { TIMINGS as T, s } from "./timings";
+
+// Layout (1080x1920): face lives ~y 600-1150, so cards sit above/below it.
+const CARD_X = 100;
+
+const Hook: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const fadeIn = clamp01(f / 6);
+  const fadeOut = clamp01((dur - f) / 12);
+  const a = Math.min(fadeIn, fadeOut);
+  return (
+    <AbsoluteFill style={{ opacity: a }}>
+      {/* Dim the footage so the graphic reads; grey→black chrome vignette */}
+      <AbsoluteFill
+        style={{
+          background:
+            "radial-gradient(120% 70% at 50% 42%,rgba(52,52,58,.88) 0%,rgba(10,10,12,.93) 55%,rgba(0,0,0,.97) 100%)",
+        }}
+      />
+      <AbsoluteFill
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px)",
+          backgroundSize: "90px 90px",
+          maskImage: "radial-gradient(70% 55% at 50% 50%,#000,transparent)",
+          WebkitMaskImage: "radial-gradient(70% 55% at 50% 50%,#000,transparent)",
+        }}
+      />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 230 }}>
+        <HookCaption frame={f} />
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 800,
+          transform: "scale(1.18)",
+          transformOrigin: "50% 0",
+        }}
+      >
+        <StickPull localFrame={f} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+export const OverlayLayers: React.FC = () => (
+  <>
+    <Sequence from={s(T.hook.at)} durationInFrames={s(T.hook.dur)} layout="none">
+      <Hook dur={s(T.hook.dur)} />
+    </Sequence>
+
+    <Sequence from={s(T.caffeine.at)} durationInFrames={s(T.caffeine.dur)} layout="none">
+      <div style={{ position: "absolute", left: CARD_X, top: 190 }}>
+        <StatCard label="CAFFEINE" value={330} tag="STIM" icon={<Bolt />} dur={s(T.caffeine.dur)} />
+      </div>
+    </Sequence>
+
+    <Sequence from={s(T.synephrine.at)} durationInFrames={s(T.synephrine.dur)} layout="none">
+      <div style={{ position: "absolute", left: CARD_X, top: 440 }}>
+        <StatCard label="SYNEPHRINE HCL" value={40} tag="THERMOGENIC" icon={<Flame />} dur={s(T.synephrine.dur)} />
+      </div>
+    </Sequence>
+
+    <Sequence from={s(T.thermo.at)} durationInFrames={s(T.thermo.dur)} layout="none">
+      <div style={{ position: "absolute", left: 210, top: 1150 }}>
+        <Thermo dur={s(T.thermo.dur)} />
+      </div>
+    </Sequence>
+
+    <Sequence from={s(T.alphaGpc.at)} durationInFrames={s(T.alphaGpc.dur)} layout="none">
+      <div style={{ position: "absolute", left: 50, top: 1190 }}>
+        <StatTile name="ALPHA GPC" value={600} icon={<Molecule />} dur={s(T.alphaGpc.dur)} />
+      </div>
+    </Sequence>
+    <Sequence from={s(T.lionsMane.at)} durationInFrames={s(T.lionsMane.dur)} layout="none">
+      <div style={{ position: "absolute", left: 386, top: 1190 }}>
+        <StatTile sub="ORGANIC" name="LION'S MANE" value={600} icon={<Mane />} dur={s(T.lionsMane.dur)} />
+      </div>
+    </Sequence>
+    <Sequence from={s(T.cordyceps.at)} durationInFrames={s(T.cordyceps.dur)} layout="none">
+      <div style={{ position: "absolute", left: 722, top: 1190 }}>
+        <StatTile sub="ORGANIC" name="CORDYCEPS" value={600} icon={<Cordy />} dur={s(T.cordyceps.dur)} />
+      </div>
+    </Sequence>
+  </>
+);
+
+/** Transparent overlay (render as ProRes 4444 / WebM alpha). */
+export const PWOverlay: React.FC = () => (
+  <AbsoluteFill>
+    <OverlayLayers />
+  </AbsoluteFill>
+);
+
+/** Same overlay over the source footage (for stills / full composite). */
+export const PWPreview: React.FC = () => (
+  <AbsoluteFill style={{ backgroundColor: C.black }}>
+    <OffthreadVideo src={staticFile("source.mp4")} />
+    <OverlayLayers />
+  </AbsoluteFill>
+);
+
+// Standalone stems: each element alone, transparent, starting at frame 0.
+const stem = (el: React.ReactNode, bg?: boolean) => () => (
+  <AbsoluteFill style={bg ? { background: "#000" } : undefined}>{el}</AbsoluteFill>
+);
+export const StemHook = stem(<Hook dur={s(T.hook.dur)} />);
+export const StemCaffeine = stem(
+  <div style={{ position: "absolute", left: CARD_X, top: 190 }}>
+    <StatCard label="CAFFEINE" value={330} tag="STIM" icon={<Bolt />} dur={s(T.caffeine.dur)} />
+  </div>,
+);
+export const StemSynephrine = stem(
+  <div style={{ position: "absolute", left: CARD_X, top: 190 }}>
+    <StatCard label="SYNEPHRINE HCL" value={40} tag="THERMOGENIC" icon={<Flame />} dur={s(T.synephrine.dur)} />
+  </div>,
+);
+export const StemThermo = stem(
+  <div style={{ position: "absolute", left: 210, top: 1130 }}>
+    <Thermo dur={s(T.thermo.dur)} />
+  </div>,
+);
