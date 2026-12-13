@@ -61,13 +61,13 @@ const SceneFrame: React.FC<{ caption: React.ReactNode; children: React.ReactNode
   children,
 }) => (
   <AbsoluteFill>
-    <div style={{ position: "absolute", left: 0, right: 0, top: 270, transform: "scale(0.78)", transformOrigin: "50% 0" }}>{caption}</div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 262, transform: "scale(1)", transformOrigin: "50% 0" }}>{caption}</div>
     <div
       style={{
         position: "absolute",
-        top: 868,
-        left: -310 + dx,
-        transform: "scale(0.6)",
+        top: 650,
+        left: dx,
+        transform: "scale(0.9)",
         transformOrigin: "50% 0",
       }}
     >
@@ -90,7 +90,7 @@ const GenericScene: React.FC = () => {
 const SleepScene: React.FC = () => {
   const f = useCurrentFrame();
   return (
-    <SceneFrame dx={80} caption={<Caption frame={f} lines={[["LEAVING", "YOU"], ["TIRED"]]} hot="TIRED" />}>
+    <SceneFrame dx={0} caption={<Caption frame={f} lines={[["LEAVING", "YOU"], ["TIRED"]]} hot="TIRED" />}>
       <SleepingStick dur={s(T.sleep.dur)} />
     </SceneFrame>
   );
