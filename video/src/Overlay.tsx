@@ -37,15 +37,15 @@ const Hook: React.FC<{ dur: number }> = ({ dur }) => {
           WebkitMaskImage: "radial-gradient(70% 55% at 50% 50%,#000,transparent)",
         }}
       />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 230 }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 262, transform: "scale(0.85)", transformOrigin: "50% 0" }}>
         <HookCaption frame={f} speed={HOOK_SPEED} />
       </div>
       <div
         style={{
           position: "absolute",
           left: 0,
-          top: 800,
-          transform: "scale(1.18)",
+          top: 600,
+          transform: "scale(0.96)",
           transformOrigin: "50% 0",
         }}
       >
@@ -55,18 +55,19 @@ const Hook: React.FC<{ dur: number }> = ({ dur }) => {
   );
 };
 
-const SceneFrame: React.FC<{ caption: React.ReactNode; children: React.ReactNode }> = ({
+const SceneFrame: React.FC<{ caption: React.ReactNode; children: React.ReactNode; dx?: number }> = ({
   caption,
+  dx = 0,
   children,
 }) => (
   <AbsoluteFill>
-    <div style={{ position: "absolute", left: 0, right: 0, top: 170 }}>{caption}</div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 270, transform: "scale(0.78)", transformOrigin: "50% 0" }}>{caption}</div>
     <div
       style={{
         position: "absolute",
-        left: 0,
-        top: 1150,
-        transform: "scale(0.72)",
+        top: 868,
+        left: -310 + dx,
+        transform: "scale(0.6)",
         transformOrigin: "50% 0",
       }}
     >
@@ -89,7 +90,7 @@ const GenericScene: React.FC = () => {
 const SleepScene: React.FC = () => {
   const f = useCurrentFrame();
   return (
-    <SceneFrame caption={<Caption frame={f} lines={[["LEAVING", "YOU"], ["TIRED"]]} hot="TIRED" />}>
+    <SceneFrame dx={80} caption={<Caption frame={f} lines={[["LEAVING", "YOU"], ["TIRED"]]} hot="TIRED" />}>
       <SleepingStick dur={s(T.sleep.dur)} />
     </SceneFrame>
   );
@@ -109,7 +110,7 @@ export const OverlayLayers: React.FC = () => (
     </Sequence>
 
     <Sequence from={s(T.nootropics.at)} durationInFrames={s(T.nootropics.dur)} layout="none">
-      <div style={{ position: "absolute", left: CARD_X, top: 190 }}>
+      <div style={{ position: "absolute", left: CARD_X, top: 256 }}>
         <StatCard
           label="TOTAL NOOTROPICS"
           value={2800}
@@ -121,17 +122,17 @@ export const OverlayLayers: React.FC = () => (
     </Sequence>
 
     <Sequence from={s(T.alphaGpc.at)} durationInFrames={s(T.alphaGpc.dur)} layout="none">
-      <div style={{ position: "absolute", left: 50, top: 176 }}>
+      <div style={{ position: "absolute", transform: "scale(0.9)", transformOrigin: "0 0", left: 104, top: 256 }}>
         <StatTile name="ALPHA GPC" value={600} icon={<Molecule />} dur={s(T.alphaGpc.dur)} />
       </div>
     </Sequence>
     <Sequence from={s(T.lionsMane.at)} durationInFrames={s(T.lionsMane.dur)} layout="none">
-      <div style={{ position: "absolute", left: 386, top: 176 }}>
+      <div style={{ position: "absolute", transform: "scale(0.9)", transformOrigin: "0 0", left: 104 + 302, top: 256 }}>
         <StatTile sub="ORGANIC" name="LION'S MANE" value={600} icon={<Mane />} dur={s(T.lionsMane.dur)} />
       </div>
     </Sequence>
     <Sequence from={s(T.cordyceps.at)} durationInFrames={s(T.cordyceps.dur)} layout="none">
-      <div style={{ position: "absolute", left: 722, top: 176 }}>
+      <div style={{ position: "absolute", transform: "scale(0.9)", transformOrigin: "0 0", left: 104 + 604, top: 256 }}>
         <StatTile
           sub="ORGANIC"
           name="CORDYCEPS"
@@ -144,37 +145,37 @@ export const OverlayLayers: React.FC = () => (
     </Sequence>
 
     <Sequence from={s(T.energy.at)} durationInFrames={s(T.energy.dur)} layout="none">
-      <div style={{ position: "absolute", left: 78, top: 160 }}>
+      <div style={{ position: "absolute", left: 135, top: 256, transform: "scale(0.88)", transformOrigin: "0 0" }}>
         <EnergyPanel dur={s(T.energy.dur)} />
       </div>
     </Sequence>
 
     <Sequence from={s(T.archeryHit.at)} durationInFrames={s(T.archeryHit.dur)} layout="none">
-      <div style={{ position: "absolute", left: 78, top: 160 }}>
+      <div style={{ position: "absolute", left: 135, top: 256, transform: "scale(0.88)", transformOrigin: "0 0" }}>
         <ArcheryPanel mode="hit" dur={s(T.archeryHit.dur)} />
       </div>
     </Sequence>
 
     <Sequence from={s(T.archeryMiss.at)} durationInFrames={s(T.archeryMiss.dur)} layout="none">
-      <div style={{ position: "absolute", left: 78, top: 160 }}>
+      <div style={{ position: "absolute", left: 135, top: 256, transform: "scale(0.88)", transformOrigin: "0 0" }}>
         <ArcheryPanel mode="miss" dur={s(T.archeryMiss.dur)} />
       </div>
     </Sequence>
 
     <Sequence from={s(T.aggression.at)} durationInFrames={s(T.aggression.dur)} layout="none">
-      <div style={{ position: "absolute", left: 78, top: 160 }}>
+      <div style={{ position: "absolute", left: 135, top: 256, transform: "scale(0.88)", transformOrigin: "0 0" }}>
         <AggressionGraph dur={s(T.aggression.dur)} />
       </div>
     </Sequence>
 
     <Sequence from={s(T.repsMissed.at)} durationInFrames={s(T.repsMissed.dur)} layout="none">
-      <div style={{ position: "absolute", left: 78, top: 160 }}>
+      <div style={{ position: "absolute", left: 135, top: 256, transform: "scale(0.88)", transformOrigin: "0 0" }}>
         <RepsMissedPanel dur={s(T.repsMissed.dur)} />
       </div>
     </Sequence>
 
     <Sequence from={s(T.tongkat.at)} durationInFrames={s(T.tongkat.dur)} layout="none">
-      <div style={{ position: "absolute", left: CARD_X, top: 190 }}>
+      <div style={{ position: "absolute", left: CARD_X, top: 256 }}>
         <StatCard
           label="TONGKAT ALI"
           value={300}
@@ -209,12 +210,12 @@ const stem = (el: React.ReactNode, bg?: boolean) => () => (
 export const StemHook = stem(<Hook dur={s(T.hook.dur)} />);
 // Not in this cut's audio: ready-made clips for when those lines are added.
 export const StemCaffeine = stem(
-  <div style={{ position: "absolute", left: CARD_X, top: 190 }}>
+  <div style={{ position: "absolute", left: CARD_X, top: 256 }}>
     <StatCard label="CAFFEINE" value={330} tag="STIM" icon={<Bolt />} dur={s(STEM_DUR.caffeine)} />
   </div>,
 );
 export const StemSynephrine = stem(
-  <div style={{ position: "absolute", left: CARD_X, top: 190 }}>
+  <div style={{ position: "absolute", left: CARD_X, top: 256 }}>
     <StatCard label="SYNEPHRINE HCL" value={40} tag="THERMOGENIC" icon={<Flame />} dur={s(STEM_DUR.synephrine)} />
   </div>,
 );
