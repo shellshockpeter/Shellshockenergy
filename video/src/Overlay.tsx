@@ -3,6 +3,7 @@ import { AbsoluteFill, OffthreadVideo, Sequence, staticFile, useCurrentFrame } f
 import { Bolt, Brain, Cordy, Flame, Leaf, Mane, Molecule } from "./Icons";
 import { StatCard, StatTile } from "./StatCard";
 import { HookCaption, StickPull } from "./StickPull";
+import { EnergyPanel } from "./Energy";
 import { Caption, GenericTub, SleepingStick } from "./Scenes";
 import { Thermo } from "./Thermo";
 import { C, clamp01 } from "./theme";
@@ -52,42 +53,18 @@ const Hook: React.FC<{ dur: number }> = ({ dur }) => {
   );
 };
 
-const Dim: React.FC<{ dur: number }> = ({ dur }) => {
-  const f = useCurrentFrame();
-  const a = Math.min(clamp01(f / 5), clamp01((dur - f) / 8));
-  return (
-    <AbsoluteFill style={{ opacity: a }}>
-      <AbsoluteFill
-        style={{
-          background:
-            "radial-gradient(120% 70% at 50% 42%,rgba(52,52,58,.88) 0%,rgba(10,10,12,.93) 55%,rgba(0,0,0,.97) 100%)",
-        }}
-      />
-      <AbsoluteFill
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px)",
-          backgroundSize: "90px 90px",
-          maskImage: "radial-gradient(70% 55% at 50% 50%,#000,transparent)",
-          WebkitMaskImage: "radial-gradient(70% 55% at 50% 50%,#000,transparent)",
-        }}
-      />
-    </AbsoluteFill>
-  );
-};
-
 const SceneFrame: React.FC<{ caption: React.ReactNode; children: React.ReactNode }> = ({
   caption,
   children,
 }) => (
   <AbsoluteFill>
-    <div style={{ position: "absolute", left: 0, right: 0, top: 230 }}>{caption}</div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 170 }}>{caption}</div>
     <div
       style={{
         position: "absolute",
         left: 0,
-        top: 800,
-        transform: "scale(1.18)",
+        top: 1150,
+        transform: "scale(0.72)",
         transformOrigin: "50% 0",
       }}
     >
@@ -118,9 +95,6 @@ const SleepScene: React.FC = () => {
 
 export const OverlayLayers: React.FC = () => (
   <>
-    <Sequence from={s(T.dim.at)} durationInFrames={s(T.dim.dur)} layout="none">
-      <Dim dur={s(T.dim.dur)} />
-    </Sequence>
     <Sequence from={s(T.generic.at)} durationInFrames={s(T.generic.dur)} layout="none">
       <GenericScene />
     </Sequence>
@@ -145,17 +119,17 @@ export const OverlayLayers: React.FC = () => (
     </Sequence>
 
     <Sequence from={s(T.alphaGpc.at)} durationInFrames={s(T.alphaGpc.dur)} layout="none">
-      <div style={{ position: "absolute", left: 50, top: 1190 }}>
+      <div style={{ position: "absolute", left: 50, top: 176 }}>
         <StatTile name="ALPHA GPC" value={600} icon={<Molecule />} dur={s(T.alphaGpc.dur)} />
       </div>
     </Sequence>
     <Sequence from={s(T.lionsMane.at)} durationInFrames={s(T.lionsMane.dur)} layout="none">
-      <div style={{ position: "absolute", left: 386, top: 1190 }}>
+      <div style={{ position: "absolute", left: 386, top: 176 }}>
         <StatTile sub="ORGANIC" name="LION'S MANE" value={600} icon={<Mane />} dur={s(T.lionsMane.dur)} />
       </div>
     </Sequence>
     <Sequence from={s(T.cordyceps.at)} durationInFrames={s(T.cordyceps.dur)} layout="none">
-      <div style={{ position: "absolute", left: 722, top: 1190 }}>
+      <div style={{ position: "absolute", left: 722, top: 176 }}>
         <StatTile
           sub="ORGANIC"
           name="CORDYCEPS"
@@ -164,6 +138,12 @@ export const OverlayLayers: React.FC = () => (
           dur={s(T.cordyceps.dur)}
           countDelay={s(T.cordyceps.countAt - T.cordyceps.at)}
         />
+      </div>
+    </Sequence>
+
+    <Sequence from={s(T.energy.at)} durationInFrames={s(T.energy.dur)} layout="none">
+      <div style={{ position: "absolute", left: 78, top: 160 }}>
+        <EnergyPanel dur={s(T.energy.dur)} />
       </div>
     </Sequence>
 

@@ -10,8 +10,9 @@ export const TIMINGS = {
   generic: { at: 6.9, dur: 3.1, xAt: 9.3 },
   // "leaving you TIRED" (10.8 - 11.6): sleeping stickman, 10-12 s
   sleep: { at: 10.0, dur: 2.0 },
-  // continuous dim behind both (so the footage doesn't flicker between them)
-  dim: { at: 6.9, dur: 5.1 },
+  // "actually widen the distance in the gap between when you're TIRED (32.6) and
+  // when you'll have more ENERGY (33.4)" - tired <-> energy timeline + curl stickman
+  energy: { at: 30.0, dur: 4.4 },
   // "...twenty-eight hundred total milligrams of nootropics" (13.5 - 15.8 s)
   nootropics: { at: 13.4, dur: 3.9 },
   // "six hundred milligrams of alpha GPC" (six @ 18.3)

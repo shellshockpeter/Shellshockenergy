@@ -28,7 +28,8 @@ export const Metal: React.FC<{
   style?: React.CSSProperties;
   glowR?: number;
   mono?: boolean;
-}> = ({ children, size, style, glowR = 1, mono }) => (
+  halo?: boolean; // dark outline so it reads on bright footage (no dim layer)
+}> = ({ children, size, style, glowR = 1, mono, halo }) => (
   <span
     style={{
       fontFamily: mono ? MONO : DISPLAY,
@@ -40,7 +41,9 @@ export const Metal: React.FC<{
       backgroundClip: "text",
       color: "transparent",
       WebkitTextFillColor: "transparent",
-      filter: glow(glowR),
+      filter: halo
+        ? "drop-shadow(0 0 2px rgba(0,0,0,.95)) drop-shadow(0 0 4px rgba(0,0,0,.7)) drop-shadow(0 6px 14px rgba(0,0,0,.55))"
+        : glow(glowR),
       ...style,
     }}
   >

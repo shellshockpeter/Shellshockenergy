@@ -56,7 +56,7 @@ const countAt = (frame: number, target: number, start = 6, len = 22) =>
   Math.round(target * easeOut((frame - start) / len));
 
 // Gradient hairline border + dark glass body + white glow
-const Frame: React.FC<{
+export const Frame: React.FC<{
   w: number;
   h: number;
   radius: number;

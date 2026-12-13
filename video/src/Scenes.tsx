@@ -37,7 +37,7 @@ export const Caption: React.FC<{
                   filter: `blur(${(1 - k) * 8}px)`,
                 }}
               >
-                <Metal size={isHot ? 100 : 72} glowR={isHot ? 1.6 : 1}>
+                <Metal halo size={isHot ? 100 : 72}>
                   {w}
                 </Metal>
               </span>
@@ -104,12 +104,20 @@ export const GenericTub: React.FC<{ xFrame: number; dur: number }> = ({
       </defs>
 
       {/* floor shadow */}
-      <ellipse cx={540} cy={650} rx={230} ry={20} fill="#fff" opacity={0.12} />
+      <ellipse cx={540} cy={650} rx={230} ry={20} fill="#000" opacity={0.35} />
 
       <g
         transform={`translate(${shake} ${(1 - drop) * -480}) rotate(${(1 - drop) * -14} 540 400)`}
         opacity={1 - dead * 0.35}
       >
+        <path
+          d="M372 150H708V220H698V590a36 36 0 0 1-36 36H418a36 36 0 0 1-36-36V220H372z"
+          fill="#000"
+          stroke="#000"
+          strokeWidth={14}
+          strokeLinejoin="round"
+          opacity={0.55}
+        />
         <g filter="url(#wg)">
           {/* lid */}
           <rect x={372} y={150} width={336} height={70} rx={18} fill="url(#tubLid)" stroke="#bdbdc4" strokeWidth={3} />
@@ -231,7 +239,21 @@ export const SleepingStick: React.FC<{ dur: number }> = ({ dur }) => {
         </filter>
       </defs>
 
+      <rect x={40} y={FLOOR - 1} width={1000} height={10} fill="#000" opacity={0.5} />
       <rect x={40} y={FLOOR + 2} width={1000} height={4} fill="url(#sFloor)" filter="url(#sg)" />
+
+      {/* dark outline under everything so white lines read on bright footage */}
+      <g stroke="#050506" strokeOpacity={0.8} strokeLinecap="round" strokeLinejoin="round" fill="none">
+        <rect x={180} y={430} width={590} height={44} rx={20} strokeWidth={14} />
+        <path d="M255 474V610M695 474V610M215 610H295M655 610H735M255 540H695" strokeWidth={17} />
+        <g strokeWidth={21}>
+          <path d={line([hip, kneeB, footB])} />
+          <path d={line([hip, kneeA, footA])} />
+          <path d={line([hip, shoulder, neck])} />
+          <path d={line([[shoulder[0] + 4, shoulder[1] + 4], elbowD, handD])} />
+        </g>
+        <circle cx={head[0]} cy={head[1]} r={31} strokeWidth={14} />
+      </g>
 
       {/* flat bench */}
       <g filter="url(#sg)">
@@ -269,6 +291,10 @@ export const SleepingStick: React.FC<{ dur: number }> = ({ dur }) => {
             fontWeight={700}
             fontSize={size}
             fill="url(#sChrome)"
+            stroke="#050506"
+            strokeWidth={9}
+            strokeLinejoin="round"
+            paintOrder="stroke"
             opacity={Math.sin(p * Math.PI) * 0.95}
             filter="url(#sg)"
             transform={`rotate(${-8 + p * 14} ${x} ${y})`}
