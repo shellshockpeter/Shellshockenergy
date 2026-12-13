@@ -22,12 +22,20 @@ export const TIMINGS = {
   // "organic cordyceps (24.6) dosed at six hundred (25.9) milligrams"
   cordyceps: { at: 24.6, dur: 3.4, countAt: 25.8 },
   // "three hundred milligrams of Tonga Ali (Tongkat Ali)" (three @ 48.8)
-  tongkat: { at: 48.8, dur: 3.7 },
+  tongkat: { at: 48.8, dur: 2.2 },
+  // "...nootropics (36.0) will actually help you NOT LOSE ANY FOCUS (37.8-39.0)": archery, bullseye
+  archeryHit: { at: 36.0, dur: 4.5 },
+  // "...when you're lifting you'll FORGET WHAT SET AND REP (44.1-45.6)... KILL YOUR GAINS (46.3)": archery, miss
+  archeryMiss: { at: 42.3, dur: 5.4 },
+  // "...extra edge... more TRAINING AGGRESSION (52.3-53.9)": aggression graph
+  aggression: { at: 51.0, dur: 4.3 },
+  // "12 reps (55.5) ... should be 15 (56.5) ... three extra reps (57.4) ... didn't train your muscles": to the end
+  repsMissed: { at: 55.4, dur: 4.7 },
 };
 
 // Not said anywhere in this cut's audio; kept as standalone stems.
 export const STEM_DUR = { caffeine: 4.2, synephrine: 3.0, thermo: 2.9 };
 
 export const HOOK_SPEED = 1.75;
-export const OVERLAY_SECONDS = 53;
+export const OVERLAY_SECONDS = 59.7333;
 export const SOURCE_FRAMES = 1792; // 59.73 s @ 30 fps

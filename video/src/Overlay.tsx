@@ -3,7 +3,9 @@ import { AbsoluteFill, OffthreadVideo, Sequence, staticFile, useCurrentFrame } f
 import { Bolt, Brain, Cordy, Flame, Leaf, Mane, Molecule } from "./Icons";
 import { StatCard, StatTile } from "./StatCard";
 import { HookCaption, StickPull } from "./StickPull";
+import { ArcheryPanel } from "./Archery";
 import { EnergyPanel } from "./Energy";
+import { AggressionGraph, RepsMissedPanel } from "./Finale";
 import { Caption, GenericTub, SleepingStick } from "./Scenes";
 import { Thermo } from "./Thermo";
 import { C, clamp01 } from "./theme";
@@ -144,6 +146,30 @@ export const OverlayLayers: React.FC = () => (
     <Sequence from={s(T.energy.at)} durationInFrames={s(T.energy.dur)} layout="none">
       <div style={{ position: "absolute", left: 78, top: 160 }}>
         <EnergyPanel dur={s(T.energy.dur)} />
+      </div>
+    </Sequence>
+
+    <Sequence from={s(T.archeryHit.at)} durationInFrames={s(T.archeryHit.dur)} layout="none">
+      <div style={{ position: "absolute", left: 78, top: 160 }}>
+        <ArcheryPanel mode="hit" dur={s(T.archeryHit.dur)} />
+      </div>
+    </Sequence>
+
+    <Sequence from={s(T.archeryMiss.at)} durationInFrames={s(T.archeryMiss.dur)} layout="none">
+      <div style={{ position: "absolute", left: 78, top: 160 }}>
+        <ArcheryPanel mode="miss" dur={s(T.archeryMiss.dur)} />
+      </div>
+    </Sequence>
+
+    <Sequence from={s(T.aggression.at)} durationInFrames={s(T.aggression.dur)} layout="none">
+      <div style={{ position: "absolute", left: 78, top: 160 }}>
+        <AggressionGraph dur={s(T.aggression.dur)} />
+      </div>
+    </Sequence>
+
+    <Sequence from={s(T.repsMissed.at)} durationInFrames={s(T.repsMissed.dur)} layout="none">
+      <div style={{ position: "absolute", left: 78, top: 160 }}>
+        <RepsMissedPanel dur={s(T.repsMissed.dur)} />
       </div>
     </Sequence>
 
