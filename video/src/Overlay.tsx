@@ -55,19 +55,21 @@ const Hook: React.FC<{ dur: number }> = ({ dur }) => {
   );
 };
 
-const SceneFrame: React.FC<{ caption: React.ReactNode; children: React.ReactNode; dx?: number }> = ({
-  caption,
-  dx = 0,
-  children,
-}) => (
+const SceneFrame: React.FC<{
+  caption: React.ReactNode;
+  children: React.ReactNode;
+  dx?: number;
+  top: number;
+  scale: number;
+}> = ({ caption, dx = 0, top, scale, children }) => (
   <AbsoluteFill>
-    <div style={{ position: "absolute", left: 0, right: 0, top: 262, transform: "scale(1)", transformOrigin: "50% 0" }}>{caption}</div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 262 }}>{caption}</div>
     <div
       style={{
         position: "absolute",
-        top: 650,
+        top,
         left: dx,
-        transform: "scale(0.9)",
+        transform: `scale(${scale})`,
         transformOrigin: "50% 0",
       }}
     >
@@ -76,21 +78,51 @@ const SceneFrame: React.FC<{ caption: React.ReactNode; children: React.ReactNode
   </AbsoluteFill>
 );
 
+const sec = (x: number) => Math.round(x * 30);
+
 const GenericScene: React.FC = () => {
   const f = useCurrentFrame();
+  const o = T.generic.at;
+  const tubF = sec(T.generic.tubAt - o);
   return (
     <SceneFrame
-      caption={<Caption frame={f} lines={[["GENERIC"], ["PRE-WORKOUT"], ["FORMULAS"]]} hot="GENERIC" />}
+      top={695}
+      scale={0.78}
+      dx={-70}
+      caption={
+        <Caption
+          frame={f}
+          lines={[["STOP", "SETTLING", "FOR"], ["GENERIC"], ["PRE-WORKOUT"], ["FORMULAS"]]}
+          hot={["GENERIC"]}
+          times={[0, 6, 15, 33, 45, 66]}
+        />
+      }
     >
-      <GenericTub xFrame={s(T.generic.xAt - T.generic.at)} dur={s(T.generic.dur)} />
+      <Sequence from={tubF} layout="none">
+        <GenericTub xFrame={s(T.generic.xAt - T.generic.tubAt)} dur={s(T.generic.dur) - tubF} />
+      </Sequence>
     </SceneFrame>
   );
 };
 
 const SleepScene: React.FC = () => {
   const f = useCurrentFrame();
+  const o = T.sleep.at;
+  const w = [10.8, 11.1, 11.3, 11.75, 11.85, 12.1, 12.4, 12.6, 12.8].map((x) => sec(x - o));
   return (
-    <SceneFrame dx={0} caption={<Caption frame={f} lines={[["LEAVING", "YOU"], ["TIRED"]]} hot="TIRED" />}>
+    <SceneFrame
+      top={715}
+      scale={0.8}
+      dx={-70}
+      caption={
+        <Caption
+          frame={f}
+          lines={[["LEAVING", "YOU"], ["TIRED"], ["JUST", "30", "MINUTES"], ["INTO", "YOUR", "LIFT"]]}
+          hot={["TIRED", "30"]}
+          times={w}
+        />
+      }
+    >
       <SleepingStick dur={s(T.sleep.dur)} />
     </SceneFrame>
   );

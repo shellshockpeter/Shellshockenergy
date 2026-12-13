@@ -7,9 +7,9 @@ export const TIMINGS = {
   // Stick-figure hook: 2-second window. HOOK_SPEED compresses the 3 s animation.
   hook: { at: 4.0, dur: 2.0 },
   // "stop settling for GENERIC PRE-WORKOUT FORMULAS (7.0-9.1) that are NOT (9.4) fulfilling..."
-  generic: { at: 6.9, dur: 3.1, xAt: 9.3 },
+  generic: { at: 6.0, dur: 4.3, xAt: 9.3, tubAt: 6.9 },
   // "leaving you TIRED" (10.8 - 11.6): sleeping stickman, 10-12 s
-  sleep: { at: 10.0, dur: 2.0 },
+  sleep: { at: 10.4, dur: 3.0 },
   // "actually widen the distance in the gap between when you're TIRED (32.6) and
   // when you'll have more ENERGY (33.4)" - tired <-> energy timeline + curl stickman
   energy: { at: 30.0, dur: 4.4 },

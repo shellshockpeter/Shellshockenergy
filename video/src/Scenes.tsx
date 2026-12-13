@@ -13,8 +13,9 @@ const RED = "#ff2d2d";
 export const Caption: React.FC<{
   frame: number;
   lines: string[][];
-  hot?: string;
-}> = ({ frame, lines, hot }) => {
+  hot?: string[];
+  times?: number[];
+}> = ({ frame, lines, hot = [], times }) => {
   let idx = 0;
   return (
     <div style={{ textAlign: "center" }}>
@@ -25,8 +26,8 @@ export const Caption: React.FC<{
         >
           {ws.map((w) => {
             const i = idx++;
-            const k = easeOut((frame - 2 - i * 3) / 7);
-            const isHot = w === hot;
+            const k = easeOut((frame - (times ? times[i] : 2 + i * 3)) / 7);
+            const isHot = hot.includes(w);
             return (
               <span
                 key={w}
