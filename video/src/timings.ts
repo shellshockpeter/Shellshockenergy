@@ -1,17 +1,26 @@
-// All times are seconds in the source video. Edit these to re-sync.
-// (Estimated from a rough offline transcript: nudge after a quick look.)
+// All times are seconds in the source video, taken from a word-level transcript
+// of the audio (two independent models agreed). Edit to re-sync.
 export const FPS = 30;
 export const s = (sec: number) => Math.round(sec * FPS);
 
 export const TIMINGS = {
-  hook: { at: 0.1, dur: 4.3 },
-  caffeine: { at: 11.7, dur: 4.2 }, // "330 mg of caffeine"
-  synephrine: { at: 12.9, dur: 3.0 }, // "40 mg synephrine HCl"
-  thermo: { at: 14.3, dur: 2.9 }, // "...to give you a thermogenic effect"
-  alphaGpc: { at: 19.2, dur: 6.2 }, // "600 mg alpha GPC"
-  lionsMane: { at: 21.0, dur: 4.4 }, // "600 mg organic lion's mane"
-  cordyceps: { at: 22.7, dur: 2.7 }, // "600 mg organic cordyceps"
+  // Stick-figure hook: 2-second window. HOOK_SPEED compresses the 3 s animation.
+  hook: { at: 4.0, dur: 2.0 },
+  // "...twenty-eight hundred total milligrams of nootropics" (13.5 - 15.8 s)
+  nootropics: { at: 13.4, dur: 3.9 },
+  // "six hundred milligrams of alpha GPC" (six @ 18.3)
+  alphaGpc: { at: 18.2, dur: 9.8 },
+  // "six hundred milligrams of organic lion's mane" (six @ 20.4)
+  lionsMane: { at: 20.3, dur: 7.7 },
+  // "organic cordyceps (24.6) dosed at six hundred (25.9) milligrams"
+  cordyceps: { at: 24.6, dur: 3.4, countAt: 25.8 },
+  // "three hundred milligrams of Tonga Ali (Tongkat Ali)" (three @ 48.8)
+  tongkat: { at: 48.8, dur: 3.7 },
 };
 
-export const OVERLAY_SECONDS = 27;
+// Not said anywhere in this cut's audio; kept as standalone stems.
+export const STEM_DUR = { caffeine: 4.2, synephrine: 3.0, thermo: 2.9 };
+
+export const HOOK_SPEED = 1.75;
+export const OVERLAY_SECONDS = 53;
 export const SOURCE_FRAMES = 1792; // 59.73 s @ 30 fps

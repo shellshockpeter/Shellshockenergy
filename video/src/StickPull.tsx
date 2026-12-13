@@ -68,10 +68,13 @@ export const sceneState = (t: number) => {
   return { pulled, hy };
 };
 
-export const StickPull: React.FC<{ localFrame?: number }> = ({ localFrame }) => {
+export const StickPull: React.FC<{ localFrame?: number; speed?: number }> = ({
+  localFrame,
+  speed = 1,
+}) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const t = (localFrame ?? f) / fps;
+  const t = ((localFrame ?? f) / fps) * speed;
   const { pulled, hy } = sceneState(t);
 
   const powered = clamp01((t - T.surge) / 0.15);
@@ -279,14 +282,17 @@ export const StickPull: React.FC<{ localFrame?: number }> = ({ localFrame }) => 
 };
 
 /** Big 3-line hook caption, word-by-word pop. */
-export const HookCaption: React.FC<{ frame: number }> = ({ frame }) => {
+export const HookCaption: React.FC<{ frame: number; speed?: number }> = ({
+  frame,
+  speed = 1,
+}) => {
   const lines = [
     ["YOUR", "PRE-WORKOUT"],
     ["IS", "FINALLY"],
     ["PULLING", "ITS", "WEIGHT"],
   ];
   let idx = 0;
-  const flash = clamp01(1 - Math.abs(frame / 30 - T.end) / 0.35);
+  const flash = clamp01(1 - Math.abs((frame / 30) * speed - T.end) / 0.35);
   return (
     <div style={{ textAlign: "center" }}>
       <div
@@ -308,7 +314,7 @@ export const HookCaption: React.FC<{ frame: number }> = ({ frame }) => {
         >
           {ws.map((w) => {
             const i = idx++;
-            const k = easeOut((frame - 6 - i * 3) / 9);
+            const k = easeOut((frame - 3 - i * 2) / 7);
             const hot = w === "WEIGHT";
             return (
               <span

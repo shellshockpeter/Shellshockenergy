@@ -67,3 +67,32 @@ export const Cordy: React.FC<P> = ({ size = 56 }) =>
       <path d="M24 36c-6 0-9-3-11-8M24 30c6 0 9-3 11-8" />
     </>,
   );
+
+// Brain: two mirrored lobes
+export const Brain: React.FC<P> = ({ size = 56 }) =>
+  wrap(
+    size,
+    <>
+      <path
+        d="M24 9c-3-3-10-2-12 3-4 1-5 6-3 9-3 3-2 9 3 10 1 4 7 6 12 3z"
+        fill="rgba(255,255,255,.12)"
+      />
+      <g transform="translate(48 0) scale(-1 1)">
+        <path
+          d="M24 9c-3-3-10-2-12 3-4 1-5 6-3 9-3 3-2 9 3 10 1 4 7 6 12 3z"
+          fill="rgba(255,255,255,.12)"
+        />
+      </g>
+      <path d="M17 19c3 0 4 3 7 3M17 30c3 0 4-3 7-3M31 19c-3 0-4 3-7 3" />
+    </>,
+  );
+
+// Leaf / root: Tongkat Ali
+export const Leaf: React.FC<P> = ({ size = 56 }) =>
+  wrap(
+    size,
+    <>
+      <path d="M8 40C8 20 20 8 41 7c0 21-12 33-33 33z" fill="rgba(255,255,255,.14)" />
+      <path d="M8 40 30 18M22 28h8M17 34h7" />
+    </>,
+  );

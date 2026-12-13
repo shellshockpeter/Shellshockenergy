@@ -1,19 +1,19 @@
 import React from "react";
 import { AbsoluteFill, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from "remotion";
-import { Bolt, Cordy, Flame, Mane, Molecule } from "./Icons";
+import { Bolt, Brain, Cordy, Flame, Leaf, Mane, Molecule } from "./Icons";
 import { StatCard, StatTile } from "./StatCard";
 import { HookCaption, StickPull } from "./StickPull";
 import { Thermo } from "./Thermo";
 import { C, clamp01 } from "./theme";
-import { TIMINGS as T, s } from "./timings";
+import { HOOK_SPEED, STEM_DUR, TIMINGS as T, s } from "./timings";
 
 // Layout (1080x1920): face lives ~y 600-1150, so cards sit above/below it.
 const CARD_X = 100;
 
 const Hook: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
-  const fadeIn = clamp01(f / 6);
-  const fadeOut = clamp01((dur - f) / 12);
+  const fadeIn = clamp01(f / 4);
+  const fadeOut = clamp01((dur - f) / 8);
   const a = Math.min(fadeIn, fadeOut);
   return (
     <AbsoluteFill style={{ opacity: a }}>
@@ -34,7 +34,7 @@ const Hook: React.FC<{ dur: number }> = ({ dur }) => {
         }}
       />
       <div style={{ position: "absolute", left: 0, right: 0, top: 230 }}>
-        <HookCaption frame={f} />
+        <HookCaption frame={f} speed={HOOK_SPEED} />
       </div>
       <div
         style={{
@@ -45,7 +45,7 @@ const Hook: React.FC<{ dur: number }> = ({ dur }) => {
           transformOrigin: "50% 0",
         }}
       >
-        <StickPull localFrame={f} />
+        <StickPull localFrame={f} speed={HOOK_SPEED} />
       </div>
     </AbsoluteFill>
   );
@@ -57,21 +57,15 @@ export const OverlayLayers: React.FC = () => (
       <Hook dur={s(T.hook.dur)} />
     </Sequence>
 
-    <Sequence from={s(T.caffeine.at)} durationInFrames={s(T.caffeine.dur)} layout="none">
+    <Sequence from={s(T.nootropics.at)} durationInFrames={s(T.nootropics.dur)} layout="none">
       <div style={{ position: "absolute", left: CARD_X, top: 190 }}>
-        <StatCard label="CAFFEINE" value={330} tag="STIM" icon={<Bolt />} dur={s(T.caffeine.dur)} />
-      </div>
-    </Sequence>
-
-    <Sequence from={s(T.synephrine.at)} durationInFrames={s(T.synephrine.dur)} layout="none">
-      <div style={{ position: "absolute", left: CARD_X, top: 440 }}>
-        <StatCard label="SYNEPHRINE HCL" value={40} tag="THERMOGENIC" icon={<Flame />} dur={s(T.synephrine.dur)} />
-      </div>
-    </Sequence>
-
-    <Sequence from={s(T.thermo.at)} durationInFrames={s(T.thermo.dur)} layout="none">
-      <div style={{ position: "absolute", left: 210, top: 1150 }}>
-        <Thermo dur={s(T.thermo.dur)} />
+        <StatCard
+          label="TOTAL NOOTROPICS"
+          value={2800}
+          tag="FOCUS"
+          icon={<Brain />}
+          dur={s(T.nootropics.dur)}
+        />
       </div>
     </Sequence>
 
@@ -87,7 +81,26 @@ export const OverlayLayers: React.FC = () => (
     </Sequence>
     <Sequence from={s(T.cordyceps.at)} durationInFrames={s(T.cordyceps.dur)} layout="none">
       <div style={{ position: "absolute", left: 722, top: 1190 }}>
-        <StatTile sub="ORGANIC" name="CORDYCEPS" value={600} icon={<Cordy />} dur={s(T.cordyceps.dur)} />
+        <StatTile
+          sub="ORGANIC"
+          name="CORDYCEPS"
+          value={600}
+          icon={<Cordy />}
+          dur={s(T.cordyceps.dur)}
+          countDelay={s(T.cordyceps.countAt - T.cordyceps.at)}
+        />
+      </div>
+    </Sequence>
+
+    <Sequence from={s(T.tongkat.at)} durationInFrames={s(T.tongkat.dur)} layout="none">
+      <div style={{ position: "absolute", left: CARD_X, top: 190 }}>
+        <StatCard
+          label="TONGKAT ALI"
+          value={300}
+          tag="DRIVE"
+          icon={<Leaf />}
+          dur={s(T.tongkat.dur)}
+        />
       </div>
     </Sequence>
   </>
@@ -113,18 +126,19 @@ const stem = (el: React.ReactNode, bg?: boolean) => () => (
   <AbsoluteFill style={bg ? { background: "#000" } : undefined}>{el}</AbsoluteFill>
 );
 export const StemHook = stem(<Hook dur={s(T.hook.dur)} />);
+// Not in this cut's audio: ready-made clips for when those lines are added.
 export const StemCaffeine = stem(
   <div style={{ position: "absolute", left: CARD_X, top: 190 }}>
-    <StatCard label="CAFFEINE" value={330} tag="STIM" icon={<Bolt />} dur={s(T.caffeine.dur)} />
+    <StatCard label="CAFFEINE" value={330} tag="STIM" icon={<Bolt />} dur={s(STEM_DUR.caffeine)} />
   </div>,
 );
 export const StemSynephrine = stem(
   <div style={{ position: "absolute", left: CARD_X, top: 190 }}>
-    <StatCard label="SYNEPHRINE HCL" value={40} tag="THERMOGENIC" icon={<Flame />} dur={s(T.synephrine.dur)} />
+    <StatCard label="SYNEPHRINE HCL" value={40} tag="THERMOGENIC" icon={<Flame />} dur={s(STEM_DUR.synephrine)} />
   </div>,
 );
 export const StemThermo = stem(
-  <div style={{ position: "absolute", left: 210, top: 1130 }}>
-    <Thermo dur={s(T.thermo.dur)} />
+  <div style={{ position: "absolute", left: 210, top: 1150 }}>
+    <Thermo dur={s(STEM_DUR.thermo)} />
   </div>,
 );

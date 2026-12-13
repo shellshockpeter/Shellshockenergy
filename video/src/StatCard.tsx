@@ -34,14 +34,15 @@ export const Digits: React.FC<{ value: number; size: number }> = ({
   size,
 }) => (
   <span style={{ display: "inline-flex" }}>
-    {String(value)
+    {value
+      .toLocaleString("en-US")
       .split("")
       .map((d, i) => (
         <span
           key={i}
           style={{
             display: "inline-block",
-            width: size * 0.82,
+            width: d === "," ? size * 0.4 : size * 0.82,
             textAlign: "center",
           }}
         >
@@ -272,10 +273,11 @@ export const StatTile: React.FC<{
   icon: React.ReactNode;
   dur: number;
   delay?: number;
-}> = ({ sub, name, value, unit = "MG", icon, dur, delay = 0 }) => {
+  countDelay?: number; // extra frames before the number starts ticking
+}> = ({ sub, name, value, unit = "MG", icon, dur, delay = 0, countDelay = 0 }) => {
   const p = usePop(dur, delay);
-  const n = countAt(p.frame, value, 6, 20);
-  const progress = clamp01((p.frame - 6) / 20);
+  const n = countAt(p.frame, value, 6 + countDelay, 20);
+  const progress = clamp01((p.frame - 6 - countDelay) / 20);
   const W = 308;
   return (
     <div
