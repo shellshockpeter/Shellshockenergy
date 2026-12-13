@@ -6,6 +6,12 @@ export const s = (sec: number) => Math.round(sec * FPS);
 export const TIMINGS = {
   // Stick-figure hook: 2-second window. HOOK_SPEED compresses the 3 s animation.
   hook: { at: 4.0, dur: 2.0 },
+  // "stop settling for GENERIC PRE-WORKOUT FORMULAS (7.0-9.1) that are NOT (9.4) fulfilling..."
+  generic: { at: 6.9, dur: 3.1, xAt: 9.3 },
+  // "leaving you TIRED" (10.8 - 11.6): sleeping stickman, 10-12 s
+  sleep: { at: 10.0, dur: 2.0 },
+  // continuous dim behind both (so the footage doesn't flicker between them)
+  dim: { at: 6.9, dur: 5.1 },
   // "...twenty-eight hundred total milligrams of nootropics" (13.5 - 15.8 s)
   nootropics: { at: 13.4, dur: 3.9 },
   // "six hundred milligrams of alpha GPC" (six @ 18.3)

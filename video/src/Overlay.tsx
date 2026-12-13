@@ -3,6 +3,7 @@ import { AbsoluteFill, OffthreadVideo, Sequence, staticFile, useCurrentFrame } f
 import { Bolt, Brain, Cordy, Flame, Leaf, Mane, Molecule } from "./Icons";
 import { StatCard, StatTile } from "./StatCard";
 import { HookCaption, StickPull } from "./StickPull";
+import { Caption, GenericTub, SleepingStick } from "./Scenes";
 import { Thermo } from "./Thermo";
 import { C, clamp01 } from "./theme";
 import { HOOK_SPEED, STEM_DUR, TIMINGS as T, s } from "./timings";
@@ -51,8 +52,82 @@ const Hook: React.FC<{ dur: number }> = ({ dur }) => {
   );
 };
 
+const Dim: React.FC<{ dur: number }> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const a = Math.min(clamp01(f / 5), clamp01((dur - f) / 8));
+  return (
+    <AbsoluteFill style={{ opacity: a }}>
+      <AbsoluteFill
+        style={{
+          background:
+            "radial-gradient(120% 70% at 50% 42%,rgba(52,52,58,.88) 0%,rgba(10,10,12,.93) 55%,rgba(0,0,0,.97) 100%)",
+        }}
+      />
+      <AbsoluteFill
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px)",
+          backgroundSize: "90px 90px",
+          maskImage: "radial-gradient(70% 55% at 50% 50%,#000,transparent)",
+          WebkitMaskImage: "radial-gradient(70% 55% at 50% 50%,#000,transparent)",
+        }}
+      />
+    </AbsoluteFill>
+  );
+};
+
+const SceneFrame: React.FC<{ caption: React.ReactNode; children: React.ReactNode }> = ({
+  caption,
+  children,
+}) => (
+  <AbsoluteFill>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 230 }}>{caption}</div>
+    <div
+      style={{
+        position: "absolute",
+        left: 0,
+        top: 800,
+        transform: "scale(1.18)",
+        transformOrigin: "50% 0",
+      }}
+    >
+      {children}
+    </div>
+  </AbsoluteFill>
+);
+
+const GenericScene: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <SceneFrame
+      caption={<Caption frame={f} lines={[["GENERIC"], ["PRE-WORKOUT"], ["FORMULAS"]]} hot="GENERIC" />}
+    >
+      <GenericTub xFrame={s(T.generic.xAt - T.generic.at)} dur={s(T.generic.dur)} />
+    </SceneFrame>
+  );
+};
+
+const SleepScene: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <SceneFrame caption={<Caption frame={f} lines={[["LEAVING", "YOU"], ["TIRED"]]} hot="TIRED" />}>
+      <SleepingStick dur={s(T.sleep.dur)} />
+    </SceneFrame>
+  );
+};
+
 export const OverlayLayers: React.FC = () => (
   <>
+    <Sequence from={s(T.dim.at)} durationInFrames={s(T.dim.dur)} layout="none">
+      <Dim dur={s(T.dim.dur)} />
+    </Sequence>
+    <Sequence from={s(T.generic.at)} durationInFrames={s(T.generic.dur)} layout="none">
+      <GenericScene />
+    </Sequence>
+    <Sequence from={s(T.sleep.at)} durationInFrames={s(T.sleep.dur)} layout="none">
+      <SleepScene />
+    </Sequence>
+
     <Sequence from={s(T.hook.at)} durationInFrames={s(T.hook.dur)} layout="none">
       <Hook dur={s(T.hook.dur)} />
     </Sequence>
