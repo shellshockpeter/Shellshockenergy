@@ -1,0 +1,6 @@
+{
+  "total": 30,
+  "intro": { "at": 0, "dur": 4 },
+  "flavorCard": { "at": 6.0, "dur": 3.6 },
+  "rating": { "at": 20.0, "countAt": 21.0, "dur": 5.5 }
+}

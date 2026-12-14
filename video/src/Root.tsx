@@ -1,5 +1,6 @@
 import "./index.css";
 import { Composition } from "remotion";
+import { ReviewOverlay, ReviewPlate, reviewFrames } from "./Review";
 import { MyComposition } from "./Composition";
 import {
   PWOverlay,
@@ -17,6 +18,8 @@ export const RemotionRoot: React.FC = () => {
   return (
     <>
       <MyComposition />
+      <Composition id="ReviewOverlay" component={ReviewOverlay} durationInFrames={reviewFrames()} {...common} />
+      <Composition id="ReviewPlate" component={ReviewPlate} durationInFrames={reviewFrames()} {...common} />
       <Composition id="PWOverlay" component={PWOverlay} durationInFrames={s(OVERLAY_SECONDS)} {...common} />
       <Composition id="PWPreview" component={PWPreview} durationInFrames={SOURCE_FRAMES} {...common} />
       <Composition id="StemHook" component={StemHook} durationInFrames={s(TIMINGS.hook.dur)} {...common} />
