@@ -1,6 +1,6 @@
 {
-  "total": 30,
+  "total": 12.5,
   "intro": { "at": 0, "dur": 4 },
-  "flavorCard": { "at": 6.0, "dur": 3.6 },
-  "rating": { "at": 20.0, "countAt": 21.0, "dur": 5.5 }
+  "flavorCard": { "at": 0.8, "dur": 3.0 },
+  "rating": { "at": 7.6, "countAt": 7.9, "dur": 4.6 }
 }

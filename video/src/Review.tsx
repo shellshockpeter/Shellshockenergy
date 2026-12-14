@@ -279,7 +279,7 @@ export const FlavorCard: React.FC<{ dur: number }> = ({ dur }) => {
   const bounce = spring({ frame: f, fps, config: { damping: 7, stiffness: 140, mass: 0.8 } });
   const rot = interpolate(bounce, [0, 1], [-14, -4]);
   return (
-    <div style={{ position: "absolute", left: 90, top: 270, opacity: p.opacity, filter: p.filter, transform: `rotate(${rot}deg) scale(${0.8 + 0.2 * bounce})`, transformOrigin: "50% 50%" }}>
+    <div style={{ position: "absolute", left: 55, top: 700, opacity: p.opacity, filter: p.filter, transform: `rotate(${rot}deg) scale(${0.72 * (0.8 + 0.2 * bounce)})`, transformOrigin: "0 0" }}>
       <Frame w={384} h={508} radius={30} shine={(f - 8) / 22}>
         <div style={{ padding: "16px 18px 0" }}>
           <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
@@ -345,7 +345,7 @@ export const ReviewLayers: React.FC = () => {
         <FlavorCard dur={sec(T.flavorCard.dur)} />
       </Sequence>
       <Sequence from={sec(T.rating.at)} durationInFrames={sec(T.rating.dur)} layout="none">
-        <div style={{ position: "absolute", left: 135, top: 256, transform: "scale(0.88)", transformOrigin: "0 0" }}>
+        <div style={{ position: "absolute", left: 135, top: 850, transform: "scale(0.88)", transformOrigin: "0 0" }}>
           <RatingPanel dur={sec(T.rating.dur)} countStart={sec(T.rating.countAt - T.rating.at)} />
         </div>
       </Sequence>
