@@ -5,6 +5,7 @@ import { REEL_FRAMES, Reel } from "./reel/Reel";
 import { ArcheryHitClip, ArcheryMissClip } from "./ArcheryClips";
 import { MyComposition } from "./Composition";
 import {
+  GenericScene,
   PWOverlay,
   PWPreview,
   StemCaffeine,
@@ -25,6 +26,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Reel" component={Reel} durationInFrames={REEL_FRAMES} {...common} />
       <Composition id="ArcheryHit" component={ArcheryHitClip} durationInFrames={s(TIMINGS.archeryHit.dur)} {...common} />
       <Composition id="ArcheryMiss" component={ArcheryMissClip} durationInFrames={s(TIMINGS.archeryMiss.dur)} {...common} />
+      <Composition id="GenericClip" component={GenericScene} durationInFrames={s(TIMINGS.generic.dur)} {...common} />
       <Composition id="PWOverlay" component={PWOverlay} durationInFrames={s(OVERLAY_SECONDS)} {...common} />
       <Composition id="PWPreview" component={PWPreview} durationInFrames={SOURCE_FRAMES} {...common} />
       <Composition id="StemHook" component={StemHook} durationInFrames={s(TIMINGS.hook.dur)} {...common} />

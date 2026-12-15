@@ -80,7 +80,7 @@ const SceneFrame: React.FC<{
 
 const sec = (x: number) => Math.round(x * 30);
 
-const GenericScene: React.FC = () => {
+export const GenericScene: React.FC = () => {
   const f = useCurrentFrame();
   const o = T.generic.at;
   const tubF = sec(T.generic.tubAt - o);
