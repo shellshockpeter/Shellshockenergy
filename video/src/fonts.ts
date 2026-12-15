@@ -21,3 +21,8 @@ loadFont({
   url: staticFile("fonts/Anton.woff2"),
   weight: "400",
 });
+
+export const SANS = "Montserrat";
+export const SERIF = "Playfair Display";
+loadFont({ family: SANS, url: staticFile("fonts/Montserrat-800.woff2"), weight: "800" });
+loadFont({ family: SERIF, url: staticFile("fonts/Playfair-900.woff2"), weight: "900" });

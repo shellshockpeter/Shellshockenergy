@@ -60,14 +60,14 @@ A = {  # graphic anchors (output seconds) taken from word timestamps
     "lose": out_t(185), "hyper": out_t(203), "gains": out_t(206),
     "gives": out_t(223), "crash": out_t(236), "thirty": out_t(239),
     "got": out_t(255), "2800": out_t(257), "alpha": out_t(268), "lion": out_t(275), "cordy": out_t(285),
-    "best": out_t(311), "doesnt": out_t(30), "results": out_t(33), "pine": out_t(47), "pwd": out_t(8),
+    "best": out_t(311), "doesnt": out_t(30), "results": out_t(33), "pine": out_t(47), "pwd": out_t(8), "bad": out_t(29), "prop1": out_t(121),
     "end": SPEECH - 1.0,
 }
 A = {k: round(v, 3) for k, v in A.items()}
 A["takeA"] = round(A["hide"] - 0.05, 3)          # label takeover in
-A["takeAend"] = round(A["underdose"] + 1.25, 3)  # label takeover out
+A["takeAend"] = round(A["prop1"] + 0.85, 3)  # label takeover out
 A["takeB"] = round(A["crash"] - 0.2, 3)          # crash-graph takeover in
-A["takeBend"] = round(A["crash"] + 1.5, 3)       # crash-graph takeover out
+A["takeBend"] = round(A["thirty"] + 0.85, 3)       # crash-graph takeover out
 H = lambda t, v=0.9: [(t - 0.07, "whoosh", v * 0.7), (t, "hit", v)]
 sfx = (
     H(A["three"]) + H(A["third"], 1.0) + [(A["third"], "glitch", 0.5)]
@@ -78,7 +78,7 @@ sfx = (
     + [(A["num3"] - 1.9, "riser", 0.7)] + H(A["num3"], 1.0) + H(A["nootropics"], 0.9)
     + H(A["lose"], 0.8) + [(A["lose"] + 0.55, "glitch", 0.7)]
     + H(A["gives"], 0.7) + H(A["takeB"], 0.9) + [(A["crash"] - 0.03, "stamp", 1.0)] + H(A["takeBend"], 0.5)
-    + H(A["got"], 0.8) + [(A["alpha"], "tick", 0.7), (A["lion"], "tick", 0.7), (A["cordy"] - 0.05, "tick", 0.7)]
+    + H(A["got"], 0.8) + [(A["got"] - 1.9, "riser", 0.7)] + H(A["alpha"], 0.8) + H(A["lion"], 0.8) + H(A["cordy"] - 0.05, 0.8) + [(A["bad"] + 0.1, "tick", 0.7), (A["prop1"], "tick", 0.7), (A["away"], "tick", 0.7)]
     + H(A["end"], 1.0)
 )
 sfx = [{"t": round(max(0, t), 3), "f": f, "v": v} for t, f, v in sfx]

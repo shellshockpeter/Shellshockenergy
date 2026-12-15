@@ -1,38 +1,38 @@
 import React from "react";
-import { Img, staticFile, useCurrentFrame } from "remotion";
-import { BRAND } from "../fonts";
-import { BG, Card, Chip, GlitchText, GOLD_SOLID, Heavy, Mono, NEON, RED, Slam, clamp, eo, hash } from "./kit";
+import { Img, staticFile, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { SANS } from "../fonts";
+import { MarkerCircle, MarkerHighlight, MarkerLine, MarkerStrike, MarkerUnderline, MarkerX } from "./Marker";
+import { BLACK, Brand, GOLD, GOLD_DEEP, Gold, Kicker, PAPER, Panel, RED, Sans, Slam, WHITE, clamp, eo, fadeOut, hash } from "./kit";
 
 const Abs: React.FC<{ top: number; children: React.ReactNode; gap?: number }> = ({ top, children, gap = 0 }) => (
-  <div style={{ position: "absolute", left: 0, right: 0, top, display: "flex", flexDirection: "column", alignItems: "center", gap }}>
-    {children}
-  </div>
+  <div style={{ position: "absolute", left: 0, right: 0, top, display: "flex", flexDirection: "column", alignItems: "center", gap }}>{children}</div>
 );
-const fadeOut = (f: number, dur: number, n = 6) => 1 - clamp((f - (dur - n)) / n);
+const Rel: React.FC<{ children: React.ReactNode; style?: React.CSSProperties }> = ({ children, style }) => (
+  <div style={{ position: "relative", display: "inline-block", ...style }}>{children}</div>
+);
 
-// =============== BEHIND-THE-SPEAKER layer (big type + cards) ===============
+// ================= BEHIND-THE-SPEAKER layer =================
 
 export const HookBack: React.FC<{ swapAt: number; dur: number }> = ({ swapAt, dur }) => {
   const f = useCurrentFrame();
   const p = Math.max(0, f - swapAt);
-  const pulse = 1 + 0.06 * Math.sin(p * 0.55) * Math.min(1, p / 8);
+  const pulse = 1 + 0.05 * Math.sin(p * 0.5) * Math.min(1, p / 8);
+  const jx = p > 4 && hash(Math.floor(f / 2)) > 0.8 ? (hash(f) - 0.5) * 18 : 0; // subtle stutter, no colour split
   return (
     <div style={{ opacity: fadeOut(f, dur) }}>
       {f < swapAt ? (
-        <Abs top={400}>
+        <Abs top={290}>
           <Slam delay={4}>
-            <div style={{ display: "flex", gap: 30, alignItems: "baseline" }}>
-              <Heavy size={400} color={NEON} glow>3</Heavy>
-              <Heavy size={250} gold>THINGS</Heavy>
+            <div style={{ display: "flex", gap: 24, alignItems: "baseline" }}>
+              <Gold size={300}>3</Gold>
+              <Gold size={150}>Things</Gold>
             </div>
           </Slam>
         </Abs>
       ) : (
-        <Abs top={235}>
+        <Abs top={250}>
           <Slam delay={swapAt}>
-            <div style={{ transform: `scale(${pulse})` }}>
-              <GlitchText text="#3" size={760} amount={clamp(p / 40) * 0.9 + 0.1} />
-            </div>
+            <div style={{ transform: `scale(${pulse}) translateX(${jx}px)` }}><Gold size={600}>#3</Gold></div>
           </Slam>
         </Abs>
       )}
@@ -40,50 +40,57 @@ export const HookBack: React.FC<{ swapAt: number; dur: number }> = ({ swapAt, du
   );
 };
 
-/** #1: giant TASTE behind the head + equation cards. */
 export const TasteWord: React.FC<{ dur: number }> = ({ dur }) => (
-  <Abs top={455}>
-    <Slam dur={dur}><Heavy size={430} gold>TASTE</Heavy></Slam>
+  <Abs top={400}><Slam dur={dur}><Gold size={250}>Taste</Gold></Slam></Abs>
+);
+
+/** "Tastes bad ≠ good results" with the red marker through BAD. */
+export const TasteEquation: React.FC<{ badAt: number; dur: number; neqAt: number; goodAt: number }> = ({ badAt, dur, neqAt, goodAt }) => (
+  <Abs top={275} gap={2}>
+    <Slam dur={dur}>
+      <div style={{ display: "flex", gap: 24, alignItems: "baseline" }}>
+        <Sans size={124}>Tastes</Sans>
+        <Rel><Sans size={124}>Bad</Sans><MarkerStrike at={badAt} width={13} /></Rel>
+      </div>
+    </Slam>
+    <Slam delay={neqAt} dur={dur - neqAt}><Gold size={130} sans>≠</Gold></Slam>
+    <Slam delay={goodAt} dur={dur - goodAt}><Sans size={124}>Good Results</Sans></Slam>
   </Abs>
 );
 
-export const TasteEquation: React.FC<{ neqAt: number; goodAt: number; dur: number }> = ({ neqAt, goodAt, dur }) => (
-  <div style={{ position: "absolute", left: 0, right: 0, top: 262, display: "flex", justifyContent: "center", alignItems: "center", gap: 14 }}>
-    <Slam dur={dur}>
-      <Card w={440} h={250} border={RED}>
-        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <Heavy size={104} color={RED} style={{ textAlign: "center", lineHeight: 1.0 }}>TASTES<br />BAD</Heavy>
-        </div>
-      </Card>
-    </Slam>
-    <Slam delay={neqAt} dur={dur - neqAt}><Heavy size={170} gold>≠</Heavy></Slam>
-    <Slam delay={goodAt} dur={dur - goodAt}>
-      <Card w={440} h={250}>
-        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <Heavy size={104} color={NEON} glow style={{ textAlign: "center", lineHeight: 1.0 }}>GOOD<br />RESULTS</Heavy>
-        </div>
-      </Card>
-    </Slam>
-  </div>
-);
-
-export const FlavorCard: React.FC<{ dur: number }> = ({ dur }) => (
-  <div style={{ position: "absolute", left: 520, top: 270 }}>
-    <Slam dur={dur} rot={4}>
-      <div style={{ width: 500, borderRadius: 30, overflow: "hidden", border: `5px solid ${NEON}`, boxShadow: `0 0 60px ${NEON}88`, background: "#fff" }}>
-        <Img src={staticFile("tropical-blitz.png")} style={{ width: 500, height: 620, objectFit: "cover", objectPosition: "50% 55%", display: "block" }} />
+/** The Tropical Blitz tub enters from the right. */
+export const TubCard: React.FC<{ pineAt: number; dur: number }> = ({ pineAt, dur }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const k = spring({ frame: f, fps, config: { damping: 11, stiffness: 150, mass: 0.8 } });
+  const out = clamp((f - (dur - 6)) / 6);
+  return (
+    <div style={{ position: "absolute", left: 500, top: 262, opacity: (1 - out) * clamp(f / 3), transform: `translateX(${(1 - k) * 640}px) rotate(${3 - 3 * k}deg)` }}>
+      <div style={{ width: 520, background: PAPER, padding: 12, borderRadius: 4, boxShadow: "0 30px 60px rgba(0,0,0,.6)" }}>
+        <Img src={staticFile("tropical-blitz.png")} style={{ width: 496, height: 620, objectFit: "cover", objectPosition: "50% 55%", display: "block" }} />
       </div>
-    </Slam>
-  </div>
-);
+      <div style={{ marginTop: 18, textAlign: "center", opacity: clamp((f - pineAt) / 6) }}>
+        <Kicker size={30} color={GOLD}>Pineapple · Mango</Kicker>
+      </div>
+    </div>
+  );
+};
 
-export const BlendWord: React.FC<{ dur: number }> = ({ dur }) => {
+export const BlendWord: React.FC<{ awayAt: number; dur: number }> = ({ awayAt, dur }) => {
   const f = useCurrentFrame();
   return (
     <div style={{ opacity: fadeOut(f, dur) }}>
-      <Abs top={330}>
-        <Slam><Heavy size={205} color="#fff" glow style={{ textShadow: "0 8px 0 rgba(0,0,0,.7)" }}>PROPRIETARY</Heavy></Slam>
-        <Slam delay={4}><Heavy size={260} gold>BLENDS</Heavy></Slam>
+      <Abs top={300}>
+        <Rel>
+          <Abs top={0} gap={0}>
+            <Slam><Gold size={118}>Proprietary</Gold></Slam>
+            <Slam delay={4}><Gold size={205}>Blends</Gold></Slam>
+          </Abs>
+          <div style={{ width: 960, height: 400 }} />
+          <div style={{ position: "absolute", inset: 0, opacity: f >= awayAt ? 1 : 0 }}>
+            {f >= awayAt && <div style={{ position: "absolute", left: 90, right: 90, top: 10, bottom: 10 }}><MarkerX at={awayAt} width={20} /></div>}
+          </div>
+        </Rel>
       </Abs>
     </div>
   );
@@ -94,12 +101,12 @@ export const ReHookBack: React.FC<{ nootAt: number; dur: number }> = ({ nootAt, 
   return (
     <div style={{ opacity: fadeOut(f, dur) }}>
       {f < nootAt ? (
-        <Abs top={235}>
-          <Slam><GlitchText text="#3" size={760} amount={0.5 + 0.4 * Math.sin(f * 0.4) ** 2} seed={3} /></Slam>
-        </Abs>
+        <Abs top={250}><Slam><div style={{ transform: `scale(${1 + 0.04 * Math.sin(f * 0.45)})` }}><Gold size={600}>#3</Gold></div></Slam></Abs>
       ) : (
-        <Abs top={450}>
-          <Slam delay={nootAt}><GlitchText text="NOOTROPICS" size={218} amount={0.55} seed={7} /></Slam>
+        <Abs top={430}>
+          <Slam delay={nootAt}>
+            <Rel><Gold size={126}>Nootropics</Gold><MarkerUnderline at={nootAt + 10} width={10} /></Rel>
+          </Slam>
         </Abs>
       )}
     </div>
@@ -110,25 +117,29 @@ export const RepsBack: React.FC<{ loseAt: number; dur: number }> = ({ loseAt, du
   const f = useCurrentFrame();
   const lost = f >= loseAt;
   const rep = 1 + Math.floor(Math.min(f, loseAt) / 9);
-  const g = lost && hash(Math.floor(f / 2)) > 0.55 ? (hash(f) - 0.5) * 30 : 0;
+  const g = lost && hash(Math.floor(f / 2)) > 0.6 ? (hash(f) - 0.5) * 22 : 0;
   const q = lost ? ["??", "##", "??", "—-"][Math.floor(f / 3) % 4] : null;
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: 290, display: "flex", justifyContent: "center", transform: `translateX(${g}px)` }}>
       <Slam dur={dur}>
-        <Card w={980} h={420} border={lost ? RED : NEON}>
-          <div style={{ position: "absolute", left: 44, top: 34 }}>
-            <Mono color={lost ? RED : NEON} size={40}>{lost ? "TRACKING LOST" : "LIVE · SET TRACKER"}</Mono>
+        <Panel w={980} h={380}>
+          <div style={{ position: "absolute", left: 48, top: 40 }}><Kicker size={30}>{lost ? "Tracking lost" : "Set tracker"}</Kicker></div>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 130, display: "flex", justifyContent: "center", gap: 60, alignItems: "baseline" }}>
+            <Rel>
+              <div style={{ display: "flex", gap: 56, alignItems: "baseline" }}>
+                <span><Sans size={120}>Set </Sans><Gold size={160}>{q ?? 3}</Gold></span>
+                <span><Sans size={120}>Rep </Sans><Gold size={160}>{q ?? rep}</Gold></span>
+              </div>
+              {lost && <MarkerCircle at={loseAt + 6} />}
+            </Rel>
           </div>
-          <div style={{ position: "absolute", left: 0, right: 0, top: 130, display: "flex", justifyContent: "center", gap: 54, alignItems: "baseline" }}>
-            <Heavy size={210} color={lost ? RED : "#fff"} glow={lost}>SET {q ?? 3}</Heavy>
-            <Heavy size={210} color={lost ? RED : NEON} glow>REP {q ?? rep}</Heavy>
-          </div>
-        </Card>
+        </Panel>
       </Slam>
     </div>
   );
 };
 
+// ----- crash chart (shared) -----
 const crashPts = (W: number, H: number, N = 90): [number, number][] => {
   const pts: [number, number][] = [];
   for (let i = 0; i <= N; i++) {
@@ -136,7 +147,7 @@ const crashPts = (W: number, H: number, N = 90): [number, number][] => {
     let y: number;
     if (x < 0.1) y = 0.5;
     else if (x < 0.3) y = 0.5 + 0.45 * eo((x - 0.1) / 0.2);
-    else if (x < 0.62) y = 0.95 - 0.05 * Math.abs(Math.sin(x * 70));
+    else if (x < 0.62) y = 0.95 - 0.04 * Math.abs(Math.sin(x * 70));
     else if (x < 0.74) y = 0.95 - 1.15 * eo((x - 0.62) / 0.12);
     else y = -0.2;
     pts.push([x * W, H - clamp(y, -0.2, 1) * H * 0.85 - 12]);
@@ -145,166 +156,194 @@ const crashPts = (W: number, H: number, N = 90): [number, number][] => {
 };
 const fmt = (a: [number, number][]) => "M" + a.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("L");
 
-const CrashChart: React.FC<{ w: number; h: number; progress: number; crashed: boolean; markOn: boolean; big?: boolean }> = ({ w, h, progress, crashed, markOn, big }) => {
-  const W = w - 100, H = h - 190;
+const CrashChart: React.FC<{ w: number; h: number; progress: number; crashP: number; markAt: number | null; big?: boolean }> = ({ w, h, progress, crashP, markAt, big }) => {
+  const f = useCurrentFrame();
+  const W = w - 110, H = h - (big ? 300 : 210);
   const N = 90;
   const pts = crashPts(W, H, N);
+  const i1 = Math.floor(0.1 * N), i2 = Math.floor(0.62 * N);
   const shown = pts.slice(0, Math.max(2, Math.floor(progress * pts.length)));
-  const cut = Math.min(shown.length, Math.floor(0.62 * N) + 1);
-  const dG = fmt(shown.slice(0, Math.max(2, cut)));
-  const dR = shown.length > cut + 1 ? fmt(shown.slice(cut - 1)) : "";
-  const sw = big ? 22 : 14;
+  const white = shown.slice(0, Math.min(shown.length, i1 + 1));
+  const gold = shown.length > i1 + 1 ? shown.slice(i1, Math.min(shown.length, i2 + 1)) : [];
+  const crash = pts.slice(i2, N + 1).map(([x, y], k) => [x + (hash(k * 3.3) - 0.5) * 8, y + (hash(k * 1.7) - 0.5) * 6] as [number, number]);
+  const sw = big ? 16 : 11;
   return (
     <svg width={w} height={h} style={{ position: "absolute", left: 0, top: 0 }}>
-      <g transform={`translate(50 ${big ? 150 : 120})`}>
-        <line x1={0} x2={W} y1={H * 0.5} y2={H * 0.5} stroke="#333" strokeDasharray="8 10" strokeWidth={3} />
-        <path d={dG} fill="none" stroke={NEON} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" style={{ filter: `drop-shadow(0 0 16px ${NEON})` }} />
-        {dR && <path d={dR} fill="none" stroke={RED} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" style={{ filter: `drop-shadow(0 0 16px ${RED})` }} />}
-        {markOn && (
+      <g transform={`translate(55 ${big ? 150 : 120})`}>
+        <line x1={0} x2={W} y1={H * 0.5} y2={H * 0.5} stroke="rgba(255,255,255,.35)" strokeDasharray="4 10" strokeWidth={2} />
+        <line x1={0} x2={0} y1={-10} y2={H + 4} stroke="rgba(255,255,255,.55)" strokeWidth={3} />
+        <line x1={0} x2={W} y1={H + 4} y2={H + 4} stroke="rgba(255,255,255,.55)" strokeWidth={3} />
+        <path d={fmt(white)} fill="none" stroke={WHITE} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+        {gold.length > 1 && <path d={fmt(gold)} fill="none" stroke={GOLD} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />}
+        {crashP > 0 && <MarkerLine d={fmt(crash)} progress={crashP} width={sw + 6} />}
+        {markAt !== null && (
           <g>
-            <line x1={W * 0.88} x2={W * 0.88} y1={-20} y2={H + 10} stroke={GOLD_SOLID} strokeDasharray="12 8" strokeWidth={6} />
-            <text x={W * 0.88 - 12} y={H + (big ? 70 : 56)} textAnchor="end" fontFamily={BRAND} fontSize={big ? 80 : 56} fill={GOLD_SOLID}>30 MIN</text>
+            <text x={W * 0.9} y={H + (big ? 78 : 62)} textAnchor="end" fontFamily={SANS} fontWeight={800} fontSize={big ? 70 : 52} fill={WHITE}>30 MIN</text>
+            {(() => {
+              const p = eo((f - markAt) / 8);
+              const cx = W * 0.9 - (big ? 118 : 88), cy = H + (big ? 78 : 62) - (big ? 24 : 18), rx = big ? 160 : 118, ry = big ? 52 : 40;
+              const pts2 = Array.from({ length: 24 }, (_, i) => {
+                const a = -2.4 + (i / 23) * (Math.PI * 2 + 0.9);
+                return `${(cx + Math.cos(a) * (rx + i * 0.5 + (hash(i) - 0.5) * 6)).toFixed(1)} ${(cy + Math.sin(a) * (ry + (hash(i + 9) - 0.5) * 4)).toFixed(1)}`;
+              });
+              return <path d={"M" + pts2.join("L")} pathLength={1} strokeDasharray="1" strokeDashoffset={1 - p} stroke={RED} strokeWidth={9} fill="none" strokeLinecap="round" strokeLinejoin="round" />;
+            })()}
           </g>
         )}
       </g>
-      {crashed && <circle cx={50} cy={0} r={0} />}
     </svg>
   );
 };
 
-export const CrashBack: React.FC<{ crashAt: number; markAt: number; dur: number }> = ({ crashAt, markAt, dur }) => {
+export const CrashBack: React.FC<{ dur: number }> = ({ dur }) => {
   const f = useCurrentFrame();
-  const crashed = f >= crashAt;
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: 290, display: "flex", justifyContent: "center", opacity: fadeOut(f, dur, 4) }}>
       <Slam dur={dur}>
-        <Card w={980} h={560} border={crashed ? RED : NEON}>
-          <div style={{ position: "absolute", left: 44, top: 30 }}><Mono color="#d6d6d6" size={42}>ENERGY</Mono></div>
-          <div style={{ position: "absolute", right: 40, top: 22 }}>
-            {crashed ? <Chip tone="red" size={54}>CRASH</Chip> : <Chip tone="green" size={54}>STIMS</Chip>}
-          </div>
-          <CrashChart w={980} h={560} progress={clamp((f - 8) / (crashAt - 8 + 12))} crashed={crashed} markOn={f >= markAt} />
-        </Card>
+        <Panel w={980} h={560}>
+          <div style={{ position: "absolute", left: 48, top: 40 }}><Kicker size={30}>Energy</Kicker></div>
+          <CrashChart w={980} h={560} progress={clamp((f - 8) / 66)} crashP={0} markAt={null} />
+        </Panel>
       </Slam>
     </div>
   );
 };
 
-export const StackBack: React.FC<{ rowAt: [number, number, number]; dur: number }> = ({ rowAt, dur }) => {
+/** Reveal: the TRUE sum of the rows shown (3 x 600 = 1,800) + three rows stacking in. */
+export const ROWS = [
+  { name: "Alpha GPC", mg: 600 },
+  { name: "Lion's Mane", mg: 600 },
+  { name: "Cordyceps", mg: 600 },
+];
+export const REVEAL_TOTAL = ROWS.reduce((s, r) => s + r.mg, 0); // 1,800
+
+export const StackBack: React.FC<{ totalAt: number; rowAt: [number, number, number]; circleAt: number; dur: number }> = ({ totalAt, rowAt, circleAt, dur }) => {
   const f = useCurrentFrame();
-  const names = ["ALPHA GPC", "LION'S MANE", "CORDYCEPS"];
+  const count = Math.round(REVEAL_TOTAL * eo((f - totalAt) / 24));
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: 262, display: "flex", justifyContent: "center", opacity: fadeOut(f, dur, 5) }}>
       <Slam dur={dur}>
-        <Card w={980} h={600}>
-          <div style={{ position: "absolute", left: 44, top: 34 }}><Heavy size={96} gold>NOOTROPICS</Heavy></div>
-          {names.map((n, i) => {
-            const k = eo((f - rowAt[i]) / 10);
+        <Panel w={980} h={430}>
+          <div style={{ position: "absolute", left: 52, top: 30 }}><Kicker size={26}>Nootropics</Kicker></div>
+          <div style={{ position: "absolute", left: 52, top: 84 }}>
+            <Rel>
+              <span style={{ display: "inline-flex", alignItems: "baseline", gap: 22 }}>
+                <Rel>
+                  <Gold size={148}>{f < totalAt ? "0" : count.toLocaleString("en-US")}</Gold>
+                  {f >= circleAt && <MarkerCircle at={circleAt} pos={{ left: "-6%", width: "112%", top: "-4%", height: "108%" }} />}
+                </Rel>
+                <Sans size={52}>MG</Sans>
+              </span>
+            </Rel>
+          </div>
+          {ROWS.map((r, i) => {
+            const k = eo((f - rowAt[i]) / 9);
             return (
-              <div key={n} style={{ position: "absolute", left: 44, right: 44, top: 170 + i * 138, height: 118, opacity: k, transform: `translateX(${(1 - k) * -90}px)` }}>
-                <div style={{ position: "absolute", inset: 0, borderRadius: 18, background: "#151515", border: "3px solid #2a2a2a" }} />
-                <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: `${100 * k}%`, borderRadius: 18, background: `linear-gradient(90deg,${NEON}66,${NEON}22)` }} />
-                <div style={{ position: "absolute", left: 26, top: 0, bottom: 0, display: "flex", alignItems: "center" }}><Heavy size={74}>{n}</Heavy></div>
-                <div style={{ position: "absolute", right: 26, top: 0, bottom: 0, display: "flex", alignItems: "center" }}><Heavy size={74} color={NEON} glow>600 MG</Heavy></div>
+              <div key={r.name} style={{ position: "absolute", left: 52, right: 52, top: 248 + i * 50, height: 50, opacity: k, transform: `translateX(${(1 - k) * -80}px)`, borderTop: "1.5px solid rgba(255,212,102,.55)" }}>
+                <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, display: "flex", alignItems: "center" }}><Sans size={36}>{r.name}</Sans></div>
+                <div style={{ position: "absolute", right: 0, top: 0, bottom: 0, display: "flex", alignItems: "center", gap: 10 }}>
+                  <Gold size={40}>{r.mg}</Gold><Sans size={26} color="rgba(255,255,255,.75)">MG</Sans>
+                </div>
               </div>
             );
           })}
-        </Card>
+        </Panel>
       </Slam>
     </div>
   );
 };
 
-// =============== FRONT layer (takeovers, stamps, chips, end card) ===============
+// ================= FRONT layer (takeovers + end card) =================
 
-export const TasteChips: React.FC<{ pineAt: number; mangoAt: number; dur: number }> = ({ pineAt, mangoAt, dur }) => (
-  <div style={{ position: "absolute", left: 520, top: 925, width: 500, display: "flex", gap: 14, justifyContent: "center" }}>
-    <Slam delay={pineAt} dur={dur - pineAt}><Chip tone="gold" size={50}>PINEAPPLE</Chip></Slam>
-    <Slam delay={mangoAt} dur={dur - mangoAt}><Chip tone="gold" size={50}>MANGO</Chip></Slam>
-  </div>
-);
+const Rule: React.FC<{ h: number }> = ({ h }) => <div style={{ height: h, background: "#111", margin: "8px 0" }} />;
 
-export const StayAway: React.FC<{ dur: number }> = ({ dur }) => (
-  <Abs top={262}><Slam dur={dur}><Chip tone="red" size={80}>STAY AWAY</Chip></Slam></Abs>
-);
-
-/** Takeover 1: label fills the frame, doses blacked out, UNDERDOSED slams across it. */
-export const LabelTakeover: React.FC<{ hideAt: number; stampAt: number; dur: number }> = ({ hideAt, stampAt, dur }) => {
+/** Takeover: Supplement Facts label, doses blacked out, marker circle on Proprietary Blend, UNDERDOSED on a red swipe. */
+export const LabelTakeover: React.FC<{ hideAt: number; circleAt: number; markAt: number; dur: number }> = ({ hideAt, circleAt, markAt, dur }) => {
   const f = useCurrentFrame();
-  const rows = ["INGREDIENT A", "INGREDIENT B", "INGREDIENT C", "INGREDIENT D", "INGREDIENT E", "INGREDIENT F"];
+  const rows = ["Ingredient A", "Ingredient B", "Ingredient C", "Ingredient D", "Ingredient E"];
   const o = clamp(f / 4) * fadeOut(f, dur, 7);
+  const ink = "#141414";
   return (
     <div style={{ position: "absolute", inset: 0, opacity: o }}>
-      <div style={{ position: "absolute", inset: 0, background: BG }} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 255, display: "flex", justifyContent: "center" }}>
+      <div style={{ position: "absolute", inset: 0, background: BLACK }} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 262, display: "flex", justifyContent: "center" }}>
         <Slam delay={1}>
-          <div style={{ width: 1000, height: 1000, background: "#f4f1e6", borderRadius: 20, border: "10px solid #111", padding: "26px 44px", boxShadow: `0 0 80px ${NEON}33` }}>
-            <div style={{ fontFamily: BRAND, fontSize: 96, color: "#111", borderBottom: "12px solid #111", paddingBottom: 6 }}>SUPPLEMENT FACTS</div>
-            <div style={{ fontFamily: BRAND, fontSize: 52, color: "#111", margin: "10px 0 6px" }}>PROPRIETARY BLEND</div>
-            {rows.map((r, i) => {
-              const k = eo((f - hideAt - i * 3) / 7);
-              return (
-                <div key={r} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", height: 102, borderBottom: "3px solid #999", fontFamily: BRAND, fontSize: 56, color: "#222" }}>
-                  <span>{r}</span>
-                  <span style={{ position: "relative", width: 360, height: 60 }}>
-                    <span style={{ position: "absolute", right: 0, color: "#777" }}>— mg</span>
-                    <span style={{ position: "absolute", right: 0, top: -12, height: 84, width: 360 * k, background: "#050505", borderRadius: 4 }} />
-                  </span>
-                </div>
-              );
-            })}
+          <div style={{ width: 960, background: PAPER, padding: "26px 40px 22px", boxShadow: "0 30px 80px rgba(0,0,0,.7)", fontFamily: SANS, color: ink, borderRadius: 3 }}>
+            <div style={{ fontWeight: 800, fontSize: 84, letterSpacing: -2, lineHeight: 1 }}>Supplement Facts</div>
+            <Rule h={4} />
+            <div style={{ fontWeight: 800, fontSize: 32 }}>Serving Size 1 Scoop</div>
+            <div style={{ fontWeight: 800, fontSize: 32 }}>Servings Per Container 30</div>
+            <Rule h={16} />
+            <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 800, fontSize: 28 }}><span>Amount Per Serving</span><span>% Daily Value</span></div>
+            <Rule h={6} />
+            <div style={{ position: "relative", height: 78, display: "flex", alignItems: "center", justifyContent: "space-between", fontWeight: 800, fontSize: 50 }}>
+              <Rel><span>Proprietary Blend</span>{f >= circleAt && <MarkerCircle at={circleAt} width={11} />}</Rel>
+              <span style={{ position: "relative", width: 250, height: 46 }}>
+                <span style={{ position: "absolute", right: 0, color: "#777" }}>— mg</span>
+                <span style={{ position: "absolute", right: 0, top: -2, height: 54, width: 250 * eo((f - hideAt) / 8), background: BLACK }} />
+              </span>
+            </div>
+            {rows.map((r, i) => (
+              <div key={r} style={{ height: 66, borderTop: "2px solid #888", display: "flex", alignItems: "center", justifyContent: "space-between", paddingLeft: 34, fontWeight: 800, fontSize: 38 }}>
+                <span>{r}</span>
+                <span style={{ position: "relative", width: 220, height: 40 }}>
+                  <span style={{ position: "absolute", right: 0, color: "#888" }}>— mg</span>
+                  <span style={{ position: "absolute", right: 0, top: -2, height: 46, width: 220 * eo((f - hideAt - 4 - i * 3) / 7), background: BLACK }} />
+                </span>
+              </div>
+            ))}
+            <Rule h={10} />
+            <div style={{ fontWeight: 800, fontSize: 24, lineHeight: 1.3 }}>† Daily Value not established.<br />Other ingredients: natural and artificial flavors, citric acid.</div>
           </div>
         </Slam>
       </div>
-      <Slam delay={stampAt} style={{ position: "absolute", left: -30, right: -30, top: 560, display: "flex", justifyContent: "center" }} rot={-10}>
-        <div style={{ border: `16px solid ${RED}`, borderRadius: 18, padding: "0 30px", background: "rgba(244,241,230,.96)", boxShadow: `0 0 90px ${RED}99` }}>
-          <Heavy size={228} color={RED}>UNDERDOSED</Heavy>
-        </div>
+      <Slam delay={markAt} style={{ position: "absolute", left: 0, right: 0, top: 640, display: "flex", justifyContent: "center" }} rot={-6}>
+        <MarkerHighlight at={markAt + 2} pad={34} opacity={0.97}><Sans size={124}>Underdosed</Sans></MarkerHighlight>
       </Slam>
     </div>
   );
 };
 
-/** Takeover 2: the crash graph fills the frame. */
+/** Takeover: crash graph fills the frame. */
 export const CrashTakeover: React.FC<{ crashAt: number; markAt: number; dur: number }> = ({ crashAt, markAt, dur }) => {
   const f = useCurrentFrame();
-  const crashed = f >= crashAt;
   const o = clamp(f / 3) * fadeOut(f, dur, 7);
   return (
     <div style={{ position: "absolute", inset: 0, opacity: o }}>
-      <div style={{ position: "absolute", inset: 0, background: BG }} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 255, display: "flex", justifyContent: "center" }}>
+      <div style={{ position: "absolute", inset: 0, background: BLACK }} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 262, display: "flex", justifyContent: "center" }}>
         <Slam>
-          <Card w={1010} h={980} border={crashed ? RED : NEON}>
-            <div style={{ position: "absolute", left: 50, top: 40 }}><Mono color="#d6d6d6" size={56}>ENERGY</Mono></div>
-            <div style={{ position: "absolute", right: 46, top: 28 }}>
-              {crashed ? <Chip tone="red" size={90}>CRASH</Chip> : <Chip tone="green" size={90}>STIMS</Chip>}
-            </div>
-            <CrashChart w={1010} h={980} progress={clamp(0.62 + (f - 0) / 24 * 0.38) } crashed={crashed} markOn={f >= markAt} big />
-          </Card>
+          <Panel w={1000} h={960}>
+            <div style={{ position: "absolute", left: 52, top: 46 }}><Kicker size={34}>Energy</Kicker></div>
+            <CrashChart w={1000} h={960} progress={1} crashP={clamp((f - crashAt) / 12)} markAt={f >= markAt ? markAt : null} big />
+          </Panel>
         </Slam>
       </div>
     </div>
   );
 };
 
-/** End card: tub slams in + COMMENT SHELL SHOCK (unchanged). */
+/** End card: black, tub, gold COMMENT, white SHELL SHOCK + red marker underline. */
 export const EndCard: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <div style={{ position: "absolute", inset: 0 }}>
-      <div style={{ position: "absolute", inset: 0, background: BG, opacity: 0.9 * clamp(f / 5) }} />
+      <div style={{ position: "absolute", inset: 0, background: BLACK, opacity: clamp(f / 5) }} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 300, display: "flex", justifyContent: "center" }}>
         <Slam delay={2}>
-          <div style={{ width: 460, borderRadius: 28, overflow: "hidden", border: `4px solid ${NEON}`, boxShadow: `0 0 60px ${NEON}88`, background: "#fff" }}>
-            <Img src={staticFile("tub.png")} style={{ width: 460, display: "block" }} />
+          <div style={{ width: 460, background: PAPER, padding: 10, borderRadius: 4, boxShadow: "0 30px 70px rgba(0,0,0,.7)" }}>
+            <Img src={staticFile("tub.png")} style={{ width: 440, display: "block" }} />
           </div>
         </Slam>
       </div>
-      <div style={{ position: "absolute", left: 0, right: 0, top: 960, display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
-        <Slam delay={9}><Heavy size={104}>COMMENT</Heavy></Slam>
-        <Slam delay={13}><GlitchText text="SHELL SHOCK" size={150} amount={0.35} seed={11} /></Slam>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 960, display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
+        <Slam delay={9}><Brand size={110} gold>Comment</Brand></Slam>
+        <Slam delay={13}>
+          <Rel><Brand size={158}>Shell Shock</Brand><MarkerUnderline at={22} width={12} /></Rel>
+        </Slam>
       </div>
     </div>
   );
 };
+
+export { GOLD_DEEP };

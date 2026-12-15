@@ -2,11 +2,11 @@ import React from "react";
 import { AbsoluteFill, Audio, Freeze, Img, OffthreadVideo, Sequence, continueRender, delayRender, staticFile, useCurrentFrame } from "remotion";
 import "../fonts";
 import R from "../reel.json";
-import { BRAND } from "../fonts";
-import { BG, Heavy, NEON, clamp, eo, hash } from "./kit";
+import { SANS } from "../fonts";
+import { BG, WHITE, clamp, eo, hash } from "./kit";
+import { MarkerHighlight } from "./Marker";
 import {
-  BlendWord, CrashBack, CrashTakeover, EndCard, FlavorCard, HookBack, LabelTakeover, ReHookBack, RepsBack, StackBack,
-  StayAway, TasteChips, TasteEquation, TasteWord,
+  BlendWord, CrashBack, CrashTakeover, EndCard, HookBack, LabelTakeover, ReHookBack, RepsBack, StackBack, TasteEquation, TasteWord, TubCard,
 } from "./Graphics";
 
 const FPS = R.fps;
@@ -40,7 +40,7 @@ const shakeAt = (t: number, f: number) => {
 };
 const flashAt = (t: number) => {
   let a = 0;
-  for (const h of HITS) if (t >= h && t < h + 0.2) a = Math.max(a, 0.38 * (1 - (t - h) / 0.2));
+  for (const h of HITS) if (t >= h && t < h + 0.2) a = Math.max(a, 0.22 * (1 - (t - h) / 0.2));
   return a;
 };
 
@@ -111,30 +111,30 @@ const Dim: React.FC = () => {
   return <AbsoluteFill style={{ background: `rgba(5,5,5,${a})` }} />;
 };
 
-// ---- captions (word-by-word, key word neon green) ---------------------------
+// ---- captions: bold sans, max 3 words, ONE key word per phrase on a red marker swipe ----
 const Captions: React.FC = () => {
   const f = useCurrentFrame();
   const t = f / FPS;
   if (t >= A.end - 0.05) return null;
-  if ((t >= A.takeA && t < A.takeAend) || (t >= A.takeB && t < A.takeBend)) {
-    // keep captions during takeovers too (they are on top)
-  }
   const c = R.chunks.find((ch) => t >= ch.t - 0.02 && t < ch.end);
   if (!c) return null;
   const shown = c.words.filter((w) => t >= w.t - 0.02);
-  const chars = c.words.reduce((n, w) => n + w.text.length + 1, 0);
-  const size = Math.min(104, (960 / (chars * 0.52)) | 0);
-  const last = shown[shown.length - 1];
+  const chars = c.words.reduce((n, w) => n + w.text.length, 0) + (c.words.length - 1) * 1.6;
+  const size = Math.min(92, (940 / (chars * 0.74)) | 0);
+  // one key word: the longest highlighted word in the phrase
+  let key = -1;
+  c.words.forEach((w, i) => { if (w.hot && (key < 0 || w.text.length > c.words[key].text.length)) key = i; });
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: 1385, display: "flex", justifyContent: "center", gap: size * 0.22, whiteSpace: "nowrap" }}>
-      {shown.map((w, i) => {
-        const age = clamp((t - w.t) / 0.12);
-        const pop = w === last ? 1.22 - 0.22 * eo(age) : 1;
-        return (
-          <span key={i} style={{ fontFamily: BRAND, fontSize: size, lineHeight: 1, textTransform: "uppercase", color: w.hot ? NEON : "#fff", transform: `scale(${pop})`, WebkitTextStroke: `${size * 0.09}px #000`, paintOrder: "stroke fill", textShadow: w.hot ? `0 0 ${size * 0.3}px ${NEON}aa, 0 6px 0 #000` : "0 6px 0 #000", display: "inline-block" }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 1390, display: "flex", justifyContent: "center", alignItems: "center", gap: Math.round(size * 0.42), whiteSpace: "nowrap" }}>
+      {shown.map((w) => {
+        const i = c.words.indexOf(w);
+        const age = clamp((t - w.t) / 0.1);
+        const word = (
+          <span style={{ fontFamily: SANS, fontWeight: 800, fontSize: size, lineHeight: 1.1, textTransform: "uppercase", color: WHITE, letterSpacing: size * 0.01, textShadow: "0 4px 16px rgba(0,0,0,.55)", display: "inline-block", opacity: age, transform: `translateY(${(1 - eo(age)) * 14}px)` }}>
             {w.text}
           </span>
         );
+        return i === key ? <MarkerHighlight key={i} at={fr(w.t)} seed={i + 3} pad={12}>{word}</MarkerHighlight> : <React.Fragment key={i}>{word}</React.Fragment>;
       })}
     </div>
   );
@@ -149,24 +149,22 @@ const d = (a: number, b: number) => fr(b) - fr(a);
 export const BackGraphics: React.FC = () => (
   <>
     {seq(0, A.num1, <HookBack swapAt={fr(A.third)} dur={d(0, A.num1)} />, "hook")}
-    {seq(A.num1, A.blitz, <TasteWord dur={d(A.num1, A.blitz)} />, "taste")}
-    {seq(A.tastes, A.blitz, <TasteEquation neqAt={fr(A.doesnt - A.tastes)} goodAt={fr(A.results - A.tastes)} dur={d(A.tastes, A.blitz)} />, "eq")}
-    {seq(A.blitz, A.num2, <FlavorCard dur={d(A.blitz, A.num2)} />, "can")}
-    {seq(A.num2, A.takeA, <BlendWord dur={d(A.num2, A.takeA)} />, "blend1")}
-    {seq(A.takeAend, A.num3, <BlendWord dur={d(A.takeAend, A.num3)} />, "blend2")}
+    {seq(A.num1, A.tastes, <TasteWord dur={d(A.num1, A.tastes)} />, "taste")}
+    {seq(A.tastes, A.blitz, <TasteEquation badAt={fr(A.bad - A.tastes)} neqAt={fr(A.doesnt - A.tastes)} goodAt={fr(A.results - A.tastes)} dur={d(A.tastes, A.blitz)} />, "eq")}
+    {seq(A.blitz, A.num2, <TubCard pineAt={fr(A.pine - A.blitz)} dur={d(A.blitz, A.num2)} />, "tub")}
+    {seq(A.num2, A.takeA, <BlendWord awayAt={9999} dur={d(A.num2, A.takeA)} />, "blend1")}
+    {seq(A.takeAend, A.num3, <BlendWord awayAt={fr(A.away - A.takeAend)} dur={d(A.takeAend, A.num3)} />, "blend2")}
     {seq(A.num3, A.lose, <ReHookBack nootAt={fr(A.nootropics - A.num3)} dur={d(A.num3, A.lose)} />, "rehook")}
     {seq(A.lose, A.gives, <RepsBack loseAt={fr(0.55)} dur={d(A.lose, A.gives)} />, "reps")}
-    {seq(A.gives, A.takeB, <CrashBack crashAt={107} markAt={999} dur={d(A.gives, A.takeB)} />, "crash")}
-    {seq(A.got, A.end, <StackBack rowAt={[fr(A.alpha - A.got), fr(A.lion - A.got), fr(A.cordy - A.got)]} dur={d(A.got, A.end)} />, "stack")}
+    {seq(A.gives, A.takeB, <CrashBack dur={d(A.gives, A.takeB)} />, "crash")}
+    {seq(A.got, A.end, <StackBack totalAt={fr(A["2800"] - A.got)} rowAt={[fr(A.alpha - A.got), fr(A.lion - A.got), fr(A.cordy - A.got)]} circleAt={fr(A["2800"] - A.got) + 32} dur={d(A.got, A.end)} />, "stack")}
   </>
 );
 
-/** Takeovers, stamps, chips, end card: on top of everything. */
+/** Takeovers + end card: on top of everything. */
 export const FrontGraphics: React.FC = () => (
   <>
-    {seq(A.pine, A.num2, <TasteChips pineAt={0} mangoAt={fr(A.mango - A.pine)} dur={d(A.pine, A.num2)} />, "chips")}
-    {seq(A.takeA, A.takeAend, <LabelTakeover hideAt={fr(A.hide - A.takeA)} stampAt={fr(A.underdose - A.takeA)} dur={d(A.takeA, A.takeAend)} />, "label")}
-    {seq(A.away, A.num3, <StayAway dur={d(A.away, A.num3)} />, "away")}
+    {seq(A.takeA, A.takeAend, <LabelTakeover hideAt={fr(A.hide - A.takeA)} circleAt={fr(A.prop1 - A.takeA)} markAt={fr(A.underdose - A.takeA)} dur={d(A.takeA, A.takeAend)} />, "label")}
     {seq(A.takeB, A.takeBend, <CrashTakeover crashAt={fr(A.crash - A.takeB)} markAt={fr(A.thirty - A.takeB)} dur={d(A.takeB, A.takeBend)} />, "crashfull")}
     {seq(A.end, R.total, <EndCard />, "end")}
   </>
@@ -197,4 +195,3 @@ export const Reel: React.FC = () => (
   </AbsoluteFill>
 );
 
-export { Heavy };
