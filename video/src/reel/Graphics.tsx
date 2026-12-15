@@ -216,7 +216,7 @@ export const ROWS = [
   { name: "Cordyceps", mg: 600 },
 ];
 export const REVEAL_TOTAL = ROWS.reduce((s, r) => s + r.mg, 0); // 1,800
-export const FINAL_TOTAL = 2800; // matches the spoken number; visible rows sum to 3,800 (flagged to user)
+export const FINAL_TOTAL = 3800; // 1,800 + 2,000 (spoken "twenty-eight hundred" was a math slip)
 
 export const StackBack: React.FC<{ totalAt: number; rowAt: [number, number, number]; tyroAt: number; circleAt: number; dur: number }> = ({ totalAt, rowAt, tyroAt, circleAt, dur }) => {
   const f = useCurrentFrame();
@@ -237,11 +237,23 @@ export const StackBack: React.FC<{ totalAt: number; rowAt: [number, number, numb
               </span>
             </Rel>
           </div>
+          {(() => {
+            const k = eo((f - tyroAt - 15) / 7);
+            return (
+              <div style={{ position: "absolute", left: 575, top: 62, width: 400, textAlign: "left", opacity: k, transform: `translateY(${(1 - k) * 14}px) rotate(-3deg)` }}>
+                <Sans size={28}>
+                  {"i guess it was"}<br />
+                  <Rel><span style={{ display: "inline-block", marginRight: 0 }}>more</span><MarkerUnderline at={tyroAt + 21} width={7} /></Rel>
+                  {" than i thought"}
+                </Sans>
+              </div>
+            );
+          })()}
           {ROWS.map((r, i) => {
             const k = eo((f - rowAt[i]) / 9);
             return (
               <div key={r.name} style={{ position: "absolute", left: 52, right: 52, top: 208 + i * 50, height: 50, opacity: k, transform: `translateX(${(1 - k) * -80}px)`, borderTop: "1.5px solid rgba(255,212,102,.55)" }}>
-                <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, display: "flex", alignItems: "center" }}><Sans size={36}>{r.name}</Sans></div>
+                <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, display: "flex", alignItems: "center" }}><Sans size={28}>{r.name}</Sans></div>
                 <div style={{ position: "absolute", right: 0, top: 0, bottom: 0, display: "flex", alignItems: "center", gap: 10 }}>
                   <Gold size={40}>{r.mg}</Gold><Sans size={26} color="rgba(255,255,255,.75)">MG</Sans>
                 </div>

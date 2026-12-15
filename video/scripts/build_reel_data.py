@@ -59,7 +59,7 @@ A = {  # graphic anchors (output seconds) taken from word timestamps
     "num3": out_t(132), "nootropics": out_t(148),
     "lose": out_t(185), "hyper": out_t(203), "gains": out_t(206),
     "gives": out_t(223), "crash": out_t(236), "thirty": out_t(239),
-    "got": out_t(255), "2800": out_t(257), "alpha": out_t(268), "lion": out_t(275), "cordy": out_t(285), "tyro": out_t(285) + 1.35,
+    "got": out_t(255), "2800": out_t(257), "alpha": out_t(268), "lion": out_t(275), "cordy": out_t(285), "tyro": out_t(285) + 0.85,
     "best": out_t(311), "doesnt": out_t(30), "results": out_t(33), "pine": out_t(47), "pwd": out_t(8), "bad": out_t(29), "prop1": out_t(121),
     "end": SPEECH - 1.0,
 }
