@@ -14,3 +14,10 @@ loadFont({
   url: staticFile("fonts/JetBrainsMono-400.woff2"),
   weight: "400",
 });
+
+export const BRAND = "Anton";
+loadFont({
+  family: BRAND,
+  url: staticFile("fonts/Anton.woff2"),
+  weight: "400",
+});
