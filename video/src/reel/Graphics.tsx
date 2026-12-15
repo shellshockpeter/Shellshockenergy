@@ -96,8 +96,8 @@ export const TubCard: React.FC<{ pineAt: number; dur: number }> = ({ pineAt, dur
   const out = clamp((f - (dur - 6)) / 6);
   return (
     <div style={{ position: "absolute", left: 520, top: 250, opacity: (1 - out) * clamp(f / 4), transform: `translateX(${(1 - k) * 520}px)` }}>
-      <div style={{ width: 500, background: "#F4F1E8", padding: 10, borderRadius: 26, boxShadow: "0 30px 70px rgba(0,0,0,.6)", border: "1.5px solid rgba(255,255,255,.2)" }}>
-        <Img src={staticFile("tropical-blitz.png")} style={{ width: 480, height: 600, objectFit: "cover", objectPosition: "50% 55%", display: "block", borderRadius: 18 }} />
+      <div style={{ width: 500, borderRadius: 26, overflow: "hidden", boxShadow: "0 30px 70px rgba(0,0,0,.6)", border: "1.5px solid rgba(255,255,255,.18)" }}>
+        <Img src={staticFile("tropical-blitz.png")} style={{ width: 500, display: "block" }} />
       </div>
       <div style={{ marginTop: 18, display: "flex", justifyContent: "center", opacity: clamp((f - pineAt) / 8), transform: `translateY(${(1 - eo((f - pineAt) / 10)) * 14}px)` }}>
         <Pill n="•" label="Pineapple · Mango" size={30} />
@@ -353,8 +353,8 @@ export const EndCard: React.FC = () => {
       <div style={{ position: "absolute", inset: 0, background: BLACK, opacity: clamp(f / 5) }} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 300, display: "flex", justifyContent: "center" }}>
         <Slam delay={2}>
-          <div style={{ width: 460, background: PAPER, padding: 10, borderRadius: 4, boxShadow: "0 30px 70px rgba(0,0,0,.7)" }}>
-            <Img src={staticFile("tub.png")} style={{ width: 440, display: "block" }} />
+          <div style={{ width: 460, borderRadius: 28, overflow: "hidden", boxShadow: "0 30px 70px rgba(0,0,0,.7)" }}>
+            <Img src={staticFile("tub.png")} style={{ width: 460, display: "block" }} />
           </div>
         </Slam>
       </div>

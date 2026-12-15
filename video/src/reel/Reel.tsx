@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, Freeze, Img, OffthreadVideo, Sequence, continueRender, delayRender, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Freeze, OffthreadVideo, Sequence, continueRender, delayRender, staticFile, useCurrentFrame } from "remotion";
 import "../fonts";
 import R from "../reel.json";
 import { SANS } from "../fonts";
@@ -88,19 +88,9 @@ const Footage: React.FC<{ cutout?: boolean }> = ({ cutout }) => {
 };
 
 // ---- texture ---------------------------------------------------------------
-const Grain: React.FC = () => {
-  const f = useCurrentFrame();
-  return <Img src={staticFile(`grain/g${f % 6}.png`)} style={{ position: "absolute", inset: 0, width: 1080, height: 1920, opacity: 0.16, mixBlendMode: "overlay" }} />;
-};
 const Vignette: React.FC = () => (
-  <AbsoluteFill style={{ background: "radial-gradient(110% 75% at 50% 48%,transparent 42%,rgba(0,0,0,.62) 100%)" }} />
+  <AbsoluteFill style={{ background: "radial-gradient(110% 75% at 50% 48%,transparent 42%,rgba(0,0,0,.28) 100%)" }} />
 );
-const Dim: React.FC = () => {
-  const t = useCurrentFrame() / FPS;
-  const a = 0.55 * clamp(t / 0.3) * (1 - clamp((t - A.end + 0.1) / 0.3));
-  return <AbsoluteFill style={{ background: `rgba(5,5,5,${a})` }} />;
-};
-
 // ---- captions: bold sans, max 3 words, ONE key word per phrase on a red marker swipe ----
 const Captions: React.FC = () => {
   const f = useCurrentFrame();
@@ -179,13 +169,11 @@ export const Sfx: React.FC = () => (
 export const Reel: React.FC = () => (
   <AbsoluteFill style={{ background: BG }}>
     <Footage />
-    <Dim />
     <BackGraphics />
     <Footage cutout />
     <FrontGraphics />
     <Captions />
     <Vignette />
-    <Grain />
     <Sfx />
   </AbsoluteFill>
 );
