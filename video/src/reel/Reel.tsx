@@ -74,13 +74,13 @@ const Footage: React.FC<{ cutout?: boolean }> = ({ cutout }) => {
         const n = to - from;
         return (
           <Sequence key={i} from={from} durationInFrames={n} layout="none">
-            <OffthreadVideo src={staticFile("ingredientexplainer.mp4")} startFrom={fr(s.src)} muted={!!cutout} volume={(lf) => Math.min(1, lf / 2, (n - lf) / 2)} style={{ width: 1080, height: 1920 }} />
+            <OffthreadVideo src={staticFile("ie_h264.mp4")} startFrom={fr(s.src)} muted={!!cutout} volume={(lf) => Math.min(1, lf / 2, (n - lf) / 2)} style={{ width: 1080, height: 1920 }} />
           </Sequence>
         );
       })}
       <Sequence from={fr(R.speech)} layout="none">
         <Freeze frame={0}>
-          <OffthreadVideo src={staticFile("ingredientexplainer.mp4")} startFrom={fr(R.srcEnd) - 2} muted style={{ width: 1080, height: 1920 }} />
+          <OffthreadVideo src={staticFile("ie_h264.mp4")} startFrom={fr(R.srcEnd) - 2} muted style={{ width: 1080, height: 1920 }} />
         </Freeze>
       </Sequence>
     </AbsoluteFill>
