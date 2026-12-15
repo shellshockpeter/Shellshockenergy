@@ -47,7 +47,10 @@ export const Gold: React.FC<{ children: React.ReactNode; size: number; style?: R
       background: GOLD_GRAD, WebkitBackgroundClip: "text", backgroundClip: "text",
       color: "transparent", WebkitTextFillColor: "transparent",
       display: "inline-block", whiteSpace: "nowrap", textTransform: upper ? "uppercase" : "none",
-      letterSpacing: num ? size * 0.03 : 0, paddingRight: num ? 0 : size * 0.06, ...style,
+      letterSpacing: num ? size * 0.03 : 0,
+      // background-clip:text only paints inside the element box, so give italic glyphs (tails of p/g/y/f, swashes) room and cancel it with negative margin
+      padding: num ? `${size * 0.06}px ${size * 0.04}px` : `${size * 0.22}px ${size * 0.2}px ${size * 0.34}px ${size * 0.12}px`,
+      margin: num ? `${-size * 0.06}px ${-size * 0.04}px` : `${-size * 0.22}px ${-size * 0.2}px ${-size * 0.34}px ${-size * 0.12}px`, ...style,
     }}
   >
     {children}

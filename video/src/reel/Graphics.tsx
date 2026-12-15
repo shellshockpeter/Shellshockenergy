@@ -110,10 +110,10 @@ export const BlendWord: React.FC<{ awayAt: number; dur: number; subAt?: number; 
   const f = useCurrentFrame();
   return (
     <div style={{ opacity: fadeOut(f, dur, 6) }}>
-      <Abs top={260} gap={2}>
+      <Abs top={225} gap={0}>
         {index && <Slam><Pill n="2" label="Number two" /></Slam>}
         <Slam delay={4}><Sans size={104}>Proprietary</Sans></Slam>
-        <Slam delay={8}><Gold size={196}>blends</Gold></Slam>
+        <Slam delay={8}><Gold size={168}>blends</Gold></Slam>
         <div style={{ height: 70, opacity: clamp((f - subAt) / 8), marginTop: 6 }}>
           <Rel><Sans size={54} color="rgba(255,255,255,.75)">hiding underdosed labels</Sans>{f >= subAt + 14 && <MarkerUnderline at={subAt + 14} width={6} />}</Rel>
         </div>
