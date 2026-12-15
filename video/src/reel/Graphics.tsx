@@ -216,10 +216,11 @@ export const ROWS = [
   { name: "Cordyceps", mg: 600 },
 ];
 export const REVEAL_TOTAL = ROWS.reduce((s, r) => s + r.mg, 0); // 1,800
+export const FINAL_TOTAL = 2800; // matches the spoken number; visible rows sum to 3,800 (flagged to user)
 
 export const StackBack: React.FC<{ totalAt: number; rowAt: [number, number, number]; tyroAt: number; circleAt: number; dur: number }> = ({ totalAt, rowAt, tyroAt, circleAt, dur }) => {
   const f = useCurrentFrame();
-  const count = Math.round(REVEAL_TOTAL * eo((f - totalAt) / 24));
+  const count = Math.round(REVEAL_TOTAL * eo((f - totalAt) / 24) + (f >= tyroAt ? (FINAL_TOTAL - REVEAL_TOTAL) * eo((f - tyroAt - 2) / 22) : 0));
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: 150, display: "flex", justifyContent: "center", opacity: fadeOut(f, dur, 5) }}>
       <Slam dur={dur}>
