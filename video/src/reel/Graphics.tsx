@@ -217,19 +217,19 @@ export const ROWS = [
 ];
 export const REVEAL_TOTAL = ROWS.reduce((s, r) => s + r.mg, 0); // 1,800
 
-export const StackBack: React.FC<{ totalAt: number; rowAt: [number, number, number]; circleAt: number; dur: number }> = ({ totalAt, rowAt, circleAt, dur }) => {
+export const StackBack: React.FC<{ totalAt: number; rowAt: [number, number, number]; tyroAt: number; circleAt: number; dur: number }> = ({ totalAt, rowAt, tyroAt, circleAt, dur }) => {
   const f = useCurrentFrame();
   const count = Math.round(REVEAL_TOTAL * eo((f - totalAt) / 24));
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: 262, display: "flex", justifyContent: "center", opacity: fadeOut(f, dur, 5) }}>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 150, display: "flex", justifyContent: "center", opacity: fadeOut(f, dur, 5) }}>
       <Slam dur={dur}>
-        <Panel w={980} h={430}>
+        <Panel w={980} h={486}>
           <div style={{ position: "absolute", left: 52, top: 30 }}><Kicker size={26}>Nootropics</Kicker></div>
-          <div style={{ position: "absolute", left: 52, top: 84 }}>
+          <div style={{ position: "absolute", left: 52, top: 66 }}>
             <Rel>
               <span style={{ display: "inline-flex", alignItems: "baseline", gap: 22 }}>
                 <Rel>
-                  <Gold size={148}>{f < totalAt ? "0" : count.toLocaleString("en-US")}</Gold>
+                  <Gold size={120}>{f < totalAt ? "0" : count.toLocaleString("en-US")}</Gold>
                   {f >= circleAt && <MarkerCircle at={circleAt} pos={{ left: "-6%", width: "112%", top: "-4%", height: "108%" }} />}
                 </Rel>
                 <Sans size={52}>MG</Sans>
@@ -239,7 +239,7 @@ export const StackBack: React.FC<{ totalAt: number; rowAt: [number, number, numb
           {ROWS.map((r, i) => {
             const k = eo((f - rowAt[i]) / 9);
             return (
-              <div key={r.name} style={{ position: "absolute", left: 52, right: 52, top: 248 + i * 50, height: 50, opacity: k, transform: `translateX(${(1 - k) * -80}px)`, borderTop: "1.5px solid rgba(255,212,102,.55)" }}>
+              <div key={r.name} style={{ position: "absolute", left: 52, right: 52, top: 208 + i * 50, height: 50, opacity: k, transform: `translateX(${(1 - k) * -80}px)`, borderTop: "1.5px solid rgba(255,212,102,.55)" }}>
                 <div style={{ position: "absolute", left: 0, top: 0, bottom: 0, display: "flex", alignItems: "center" }}><Sans size={36}>{r.name}</Sans></div>
                 <div style={{ position: "absolute", right: 0, top: 0, bottom: 0, display: "flex", alignItems: "center", gap: 10 }}>
                   <Gold size={40}>{r.mg}</Gold><Sans size={26} color="rgba(255,255,255,.75)">MG</Sans>
@@ -247,7 +247,19 @@ export const StackBack: React.FC<{ totalAt: number; rowAt: [number, number, numb
               </div>
             );
           })}
-        </Panel>
+        {(() => {
+            const s = Math.max(0, f - tyroAt);
+            const k = f < tyroAt ? 0 : Math.min(1.12, 0.3 + eo(s / 7) * 0.82) - (s > 7 ? Math.min(0.12, (s - 7) / 40) : 0);
+            return (
+              <div style={{ position: "absolute", left: 40, right: 40, top: 364, height: 100, opacity: f < tyroAt ? 0 : 1, transform: `scale(${f < tyroAt ? 0.3 : k})`, transformOrigin: "50% 50%" }}>
+                <div style={{ position: "absolute", inset: 0, borderTop: "2px solid #FFD466", borderBottom: "2px solid #FFD466", background: "#0B0B0B" }} />
+                <div style={{ position: "absolute", left: 12, top: 6 }}><Gold size={58}>+2,000</Gold></div>
+                <div style={{ position: "absolute", left: 300, top: 12, display: "flex", alignItems: "baseline", gap: 12 }}><Sans size={30} color="rgba(255,255,255,.75)">MG</Sans><Sans size={40}>L-TYROSINE</Sans></div>
+                <div style={{ position: "absolute", left: 300, top: 60 }}><Kicker size={22}>Mood + Motivation</Kicker></div>
+              </div>
+            );
+          })()}
+          </Panel>
       </Slam>
     </div>
   );

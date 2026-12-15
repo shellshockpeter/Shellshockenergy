@@ -157,7 +157,7 @@ export const BackGraphics: React.FC = () => (
     {seq(A.num3, A.lose, <ReHookBack nootAt={fr(A.nootropics - A.num3)} dur={d(A.num3, A.lose)} />, "rehook")}
     {seq(A.lose, A.gives, <RepsBack loseAt={fr(0.55)} dur={d(A.lose, A.gives)} />, "reps")}
     {seq(A.gives, A.takeB, <CrashBack dur={d(A.gives, A.takeB)} />, "crash")}
-    {seq(A.got, A.end, <StackBack totalAt={fr(A["2800"] - A.got)} rowAt={[fr(A.alpha - A.got), fr(A.lion - A.got), fr(A.cordy - A.got)]} circleAt={fr(A["2800"] - A.got) + 32} dur={d(A.got, A.end)} />, "stack")}
+    {seq(A.got, A.end, <StackBack totalAt={fr(A["2800"] - A.got)} rowAt={[fr(A.alpha - A.got), fr(A.lion - A.got), fr(A.cordy - A.got)]} tyroAt={fr(A.tyro - A.got)} circleAt={fr(A["2800"] - A.got) + 32} dur={d(A.got, A.end)} />, "stack")}
   </>
 );
 
