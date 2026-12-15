@@ -71,23 +71,26 @@ A["takeAend"] = round(A["prop1"] + 0.85, 3)  # label takeover out
 A["takeB"] = round(A["crash"] - 0.2, 3)          # crash-graph takeover in
 A["takeBend"] = round(A["thirty"] + 0.85, 3)       # crash-graph takeover out
 # restrained sound design: soft air swish into each graphic, low thud on the big beats, marker scribble when red ink is drawn, soft tap per row
-S = lambda t, v=0.5: [(t - 0.12, "swish", v)]
-D = lambda t, v=0.7: [(t, "thud", v)]
+# supplied Epidemic Sound files (trimmed to wavs): whoosh_s/whoosh_l peak ~0.35s/0.6s in, hit_e peaks at 0.1s, pop_e at 0, riser_e peaks at 2.5s
+S = lambda t, v=0.5: [(t - 0.38, "whoosh_s", v)]
+SL = lambda t, v=0.6: [(t - 0.62, "whoosh_l", v)]
+D = lambda t, v=0.7: [(t - 0.08, "hit_e", v * 0.8)]
 M = lambda t, v=0.5: [(t, "scribble", v)]
-tap = lambda t, v=0.45: [(t, "tap", v)]
+tap = lambda t, v=0.45: [(t, "pop_e", v * 1.1)]
+R_ = lambda t, v=0.55: [(t - 2.5, "riser_e", v)]
 sfx = (
     S(A["three"]) + S(A["third"]) + D(A["third"], 0.6)
     + S(A["num1"]) + D(A["num1"], 0.55) + S(A["tastes"]) + M(A["bad"]) + S(A["blitz"]) + tap(A["pine"])
     + S(A["notcrazy"]) + M(A["artificial"]) + S(A["levelup"])
-    + S(A["num2"]) + D(A["num2"], 0.55) + S(A["takeA"], 0.6) + D(A["takeA"], 0.7) + M(A["underdose"] - 0.03) + M(A["prop1"])
+    + S(A["num2"]) + D(A["num2"], 0.55) + SL(A["takeA"], 0.6) + D(A["takeA"], 0.7) + M(A["underdose"] - 0.03) + M(A["prop1"])
     + S(A["takeAend"], 0.4) + M(A["away"])
-    + S(A["num3"], 0.6) + D(A["num3"], 0.8) + D(A["nootropics"], 0.6) + M(A["nootropics"] + 0.4)
+    + R_(A["num3"]) + D(A["num3"], 0.8) + D(A["nootropics"], 0.6) + M(A["nootropics"] + 0.4)
     + S(A["lose"]) + M(A["lose"] + 0.55) + S(A["killing"]) + M(A["gains"]) + S(A["spikes"], 0.4)
-    + S(A["takeB"], 0.6) + D(A["takeB"], 0.7) + M(A["crash"]) + M(A["thirty"]) + S(A["stand"])
-    + S(A["got"], 0.6) + D(A["2800"], 0.8) + M(A["2800"] + 0.9)
+    + SL(A["takeB"], 0.6) + D(A["takeB"], 0.7) + M(A["crash"]) + M(A["thirty"]) + S(A["stand"])
+    + R_(A["2800"]) + D(A["2800"], 0.8) + M(A["2800"] + 0.9)
     + tap(A["alpha"]) + tap(A["lion"]) + tap(A["cordy"]) + D(A["tyro"], 0.8)
     + S(A["sick"]) + M(A["generic"]) + S(A["thisis"], 0.5)
-    + S(A["end"], 0.6) + D(A["end"], 0.8)
+    + SL(A["end"], 0.6) + D(A["end"], 0.8)
 )
 sfx = [{"t": round(max(0, t), 3), "f": f, "v": v} for t, f, v in sfx]
 json.dump({"fps": FPS, "speech": round(SPEECH, 3), "total": round(TOTAL, 3), "segs": segs, "chunks": chunks, "A": A, "sfx": sfx, "srcEnd": END_OF_SRC}, open("src/reel.json", "w"), indent=1)
