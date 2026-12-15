@@ -7,8 +7,11 @@
   "private": true,
   "dependencies": {
     "@fontsource/anton": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "@fontsource/inter-tight": "^5.3.1",
     "@fontsource/montserrat": "^5.3.1",
     "@fontsource/playfair-display": "^5.3.1",
+    "@fontsource/teko": "^5.3.1",
     "@remotion/cli": "4.0.529",
     "@remotion/fonts": "4.0.529",
     "@remotion/tailwind-v4": "4.0.529",

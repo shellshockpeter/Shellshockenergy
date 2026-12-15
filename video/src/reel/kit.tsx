@@ -1,6 +1,6 @@
 import React from "react";
-import { spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { BRAND, SANS, SERIF } from "../fonts";
+import { useCurrentFrame } from "remotion";
+import { ACCENT, BRAND, TEKO, UI } from "../fonts";
 
 // ---- palette (the only colours used) -------------------------------------
 export const BLACK = "#050505";
@@ -19,49 +19,49 @@ export const hash = (n: number) => {
   return s - Math.floor(s);
 };
 
-/** Entrance with a spring overshoot (scale from large), quick fade, optional exit. */
+/** Clean entrance: short rise + fade (no bounce, no scale), optional fade-out. */
 export const useSlam = (delay = 0, dur = Infinity) => {
   const f = useCurrentFrame() - delay;
-  const { fps } = useVideoConfig();
-  const k = spring({ frame: f, fps, config: { damping: 10, stiffness: 240, mass: 0.65 } });
+  const p = eo(f / 12);
   const out = dur === Infinity ? 0 : clamp((f - (dur - 6)) / 6);
-  return { f, scale: (1.5 - 0.5 * k) * (1 - 0.06 * out), opacity: f < 0 ? 0 : clamp(f / 3) * (1 - out) };
+  return { f, scale: 1, y: (1 - p) * 34, opacity: f < 0 ? 0 : p * (1 - out) };
 };
 
 export const Slam: React.FC<{ delay?: number; dur?: number; children: React.ReactNode; style?: React.CSSProperties; rot?: number }> = ({
-  delay = 0, dur, children, style, rot = 0,
+  delay = 0, dur, children, style,
 }) => {
   const s = useSlam(delay, dur);
-  return <div style={{ opacity: s.opacity, transform: `scale(${s.scale}) rotate(${rot}deg)`, ...style }}>{children}</div>;
+  return <div style={{ opacity: s.opacity, transform: `translateY(${s.y}px)`, ...style }}>{children}</div>;
 };
 
 const softShadow = "0 6px 22px rgba(0,0,0,.45)";
 
-/** Gold-gradient serif display type (headlines, numbers). */
-export const Gold: React.FC<{ children: React.ReactNode; size: number; style?: React.CSSProperties; sans?: boolean }> = ({
-  children, size, style, sans,
+/** Gold accent. Words: elegant italic serif. Numbers (num): Teko. */
+export const Gold: React.FC<{ children: React.ReactNode; size: number; style?: React.CSSProperties; num?: boolean; upper?: boolean }> = ({
+  children, size, style, num, upper,
 }) => (
   <span
     style={{
-      fontFamily: sans ? SANS : SERIF, fontWeight: sans ? 800 : 900, fontSize: size, lineHeight: 1,
+      fontFamily: num ? TEKO : ACCENT, fontStyle: num ? "normal" : "italic", fontWeight: num ? 700 : 400,
+      fontSize: num ? size * 1.3 : size * 1.12, lineHeight: num ? 0.85 : 1,
       background: GOLD_GRAD, WebkitBackgroundClip: "text", backgroundClip: "text",
       color: "transparent", WebkitTextFillColor: "transparent",
-      filter: "drop-shadow(0 6px 10px rgba(0,0,0,.55))",
-      display: "inline-block", whiteSpace: "nowrap", textTransform: "uppercase", letterSpacing: size * 0.01, ...style,
+      display: "inline-block", whiteSpace: "nowrap", textTransform: upper ? "uppercase" : "none",
+      letterSpacing: num ? size * 0.03 : 0, paddingRight: num ? 0 : size * 0.06, ...style,
     }}
   >
     {children}
   </span>
 );
 
-/** Bold clean sans, white. */
-export const Sans: React.FC<{ children: React.ReactNode; size: number; color?: string; style?: React.CSSProperties; serif?: boolean }> = ({
-  children, size, color = WHITE, style, serif,
+/** Clean semibold UI sans, white (graphics text, not captions). */
+export const Sans: React.FC<{ children: React.ReactNode; size: number; color?: string; style?: React.CSSProperties; num?: boolean; upper?: boolean }> = ({
+  children, size, color = WHITE, style, num, upper,
 }) => (
   <span
     style={{
-      fontFamily: serif ? SERIF : SANS, fontWeight: serif ? 900 : 800, fontSize: size, lineHeight: 1, color,
-      textShadow: softShadow, display: "inline-block", whiteSpace: "nowrap", textTransform: "uppercase", letterSpacing: size * 0.01, ...style,
+      fontFamily: num ? TEKO : UI, fontWeight: num ? 600 : 700, fontSize: num ? size * 1.3 : size, lineHeight: num ? 0.85 : 1.05, color,
+      display: "inline-block", whiteSpace: "nowrap", textTransform: upper ? "uppercase" : "none", letterSpacing: num ? size * 0.03 : -size * 0.01, ...style,
     }}
   >
     {children}
@@ -84,15 +84,15 @@ export const Brand: React.FC<{ children: React.ReactNode; size: number; color?: 
   </span>
 );
 
-/** Black panel with a thin gold hairline border (square-ish corners, no glow). */
+/** Dark glass card (soft border, big radius, no glow). */
 export const Panel: React.FC<{ w: number; h: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ w, h, children, style }) => (
   <div
     style={{
-      width: w, height: h, background: BLACK, borderRadius: 6, position: "relative", overflow: "hidden",
-      border: `2px solid ${GOLD_DEEP}`, boxShadow: "0 24px 60px rgba(0,0,0,.6)", ...style,
+      width: w, height: h, borderRadius: 34, position: "relative", overflow: "hidden",
+      background: "linear-gradient(180deg,rgba(30,30,33,.94),rgba(14,14,16,.96))",
+      border: "1.5px solid rgba(255,255,255,.14)", boxShadow: "0 30px 70px rgba(0,0,0,.55)", ...style,
     }}
   >
-    <div style={{ position: "absolute", inset: 8, border: "1px solid rgba(255,212,102,.35)", borderRadius: 3, pointerEvents: "none" }} />
     {children}
   </div>
 );
@@ -100,7 +100,7 @@ export const Panel: React.FC<{ w: number; h: number; children: React.ReactNode; 
 export const Kicker: React.FC<{ children: React.ReactNode; size?: number; color?: string; style?: React.CSSProperties }> = ({
   children, size = 30, color = "rgba(255,255,255,.7)", style,
 }) => (
-  <span style={{ fontFamily: SANS, fontWeight: 800, fontSize: size, letterSpacing: size * 0.28, color, textTransform: "uppercase", ...style }}>{children}</span>
+  <span style={{ fontFamily: UI, fontWeight: 700, fontSize: size, letterSpacing: size * 0.22, color, textTransform: "uppercase", ...style }}>{children}</span>
 );
 
 export const fadeOut = (f: number, dur: number, n = 6) => 1 - clamp((f - (dur - n)) / n);

@@ -3,7 +3,7 @@ import json
 W = json.load(open("words.json"))
 FPS = 30
 # (first word idx, last word idx) kept ranges, in order
-KEEP = [(0, 49), (91, 92), (111, 122), (127, 130), (132, 142), (144, 148), (185, 206), (223, 243), (255, 285), (307, 317)]
+KEEP = [(0, 317)]  # full speech, no jump cuts
 LEAD, TAIL = 0.05, 0.05
 LEAD_OVERRIDE = {127: 0.0, 185: 0.0}
 END_OF_SRC = 88.33
@@ -61,6 +61,8 @@ A = {  # graphic anchors (output seconds) taken from word timestamps
     "gives": out_t(223), "crash": out_t(236), "thirty": out_t(239),
     "got": out_t(255), "2800": out_t(257), "alpha": out_t(268), "lion": out_t(275), "cordy": out_t(285), "tyro": out_t(285) + 0.85,
     "best": out_t(311), "doesnt": out_t(30), "results": out_t(33), "pine": out_t(47), "pwd": out_t(8), "bad": out_t(29), "prop1": out_t(121),
+    "notcrazy": out_t(52), "artificial": out_t(54), "levelup": out_t(69), "lovetaste": out_t(77), "unf": out_t(103),
+    "killing": out_t(201), "spikes": out_t(213), "stand": out_t(247), "sick": out_t(300), "generic": out_t(304), "thisis": out_t(307),
     "end": SPEECH - 1.0,
 }
 A = {k: round(v, 3) for k, v in A.items()}
@@ -68,18 +70,24 @@ A["takeA"] = round(A["hide"] - 0.05, 3)          # label takeover in
 A["takeAend"] = round(A["prop1"] + 0.85, 3)  # label takeover out
 A["takeB"] = round(A["crash"] - 0.2, 3)          # crash-graph takeover in
 A["takeBend"] = round(A["thirty"] + 0.85, 3)       # crash-graph takeover out
-H = lambda t, v=0.9: [(t - 0.07, "whoosh", v * 0.7), (t, "hit", v)]
+# restrained sound design: soft air swish into each graphic, low thud on the big beats, marker scribble when red ink is drawn, soft tap per row
+S = lambda t, v=0.5: [(t - 0.12, "swish", v)]
+D = lambda t, v=0.7: [(t, "thud", v)]
+M = lambda t, v=0.5: [(t, "scribble", v)]
+tap = lambda t, v=0.45: [(t, "tap", v)]
 sfx = (
-    H(A["three"]) + H(A["third"], 1.0) + [(A["third"], "glitch", 0.5)]
-    + H(A["num1"], 0.9) + H(A["tastes"], 0.7) + H(A["doesnt"], 0.7) + H(A["results"], 0.8)
-    + H(A["blitz"], 0.8) + [(A["blitz"], "ding", 0.6), (A["pine"], "tick", 0.6), (A["mango"], "tick", 0.6)]
-    + H(A["num2"], 0.9) + H(A["takeA"], 0.9) + [(A["hide"] + i * 0.13, "tick", 0.5) for i in range(5)]
-    + [(A["underdose"] - 0.03, "stamp", 1.0), (A["underdose"] - 0.03, "hit", 1.0)] + H(A["takeAend"], 0.6) + H(A["away"], 0.9)
-    + [(A["num3"] - 1.9, "riser", 0.7)] + H(A["num3"], 1.0) + H(A["nootropics"], 0.9)
-    + H(A["lose"], 0.8) + [(A["lose"] + 0.55, "glitch", 0.7)]
-    + H(A["gives"], 0.7) + H(A["takeB"], 0.9) + [(A["crash"] - 0.03, "stamp", 1.0)] + H(A["takeBend"], 0.5)
-    + H(A["got"], 0.8) + [(A["got"] - 1.9, "riser", 0.7)] + H(A["alpha"], 0.8) + H(A["lion"], 0.8) + H(A["cordy"] - 0.05, 0.8) + H(A["tyro"], 1.0) + [(A["bad"] + 0.1, "tick", 0.7), (A["prop1"], "tick", 0.7), (A["away"], "tick", 0.7)]
-    + H(A["end"], 1.0)
+    S(A["three"]) + S(A["third"]) + D(A["third"], 0.6)
+    + S(A["num1"]) + D(A["num1"], 0.55) + S(A["tastes"]) + M(A["bad"]) + S(A["blitz"]) + tap(A["pine"])
+    + S(A["notcrazy"]) + M(A["artificial"]) + S(A["levelup"])
+    + S(A["num2"]) + D(A["num2"], 0.55) + S(A["takeA"], 0.6) + D(A["takeA"], 0.7) + M(A["underdose"] - 0.03) + M(A["prop1"])
+    + S(A["takeAend"], 0.4) + M(A["away"])
+    + S(A["num3"], 0.6) + D(A["num3"], 0.8) + D(A["nootropics"], 0.6) + M(A["nootropics"] + 0.4)
+    + S(A["lose"]) + M(A["lose"] + 0.55) + S(A["killing"]) + M(A["gains"]) + S(A["spikes"], 0.4)
+    + S(A["takeB"], 0.6) + D(A["takeB"], 0.7) + M(A["crash"]) + M(A["thirty"]) + S(A["stand"])
+    + S(A["got"], 0.6) + D(A["2800"], 0.8) + M(A["2800"] + 0.9)
+    + tap(A["alpha"]) + tap(A["lion"]) + tap(A["cordy"]) + D(A["tyro"], 0.8)
+    + S(A["sick"]) + M(A["generic"]) + S(A["thisis"], 0.5)
+    + S(A["end"], 0.6) + D(A["end"], 0.8)
 )
 sfx = [{"t": round(max(0, t), 3), "f": f, "v": v} for t, f, v in sfx]
 json.dump({"fps": FPS, "speech": round(SPEECH, 3), "total": round(TOTAL, 3), "segs": segs, "chunks": chunks, "A": A, "sfx": sfx, "srcEnd": END_OF_SRC}, open("src/reel.json", "w"), indent=1)

@@ -6,8 +6,9 @@ import { SANS } from "../fonts";
 import { BG, WHITE, clamp, eo, hash } from "./kit";
 import { MarkerHighlight } from "./Marker";
 import {
-  BlendWord, CrashBack, CrashTakeover, EndCard, HookBack, LabelTakeover, ReHookBack, RepsBack, StackBack, TasteEquation, TasteWord, TubCard,
+  BlendWord, CrashBack, CrashTakeover, EndCard, Headline, HookBack, LabelTakeover, ReHookBack, RepsBack, StackBack, TasteEquation, TasteWord, TubCard,
 } from "./Graphics";
+import { ROWS } from "./numbers";
 
 const FPS = R.fps;
 const fr = (s: number) => Math.round(s * FPS);
@@ -22,7 +23,7 @@ const BEATS: number[] = (() => {
 })();
 // base scale per beat: 1.00 = wide (the original framing), >1 = punch-in
 const CYCLE = [1.0, 1.13, 1.0, 1.16, 1.03, 1.12];
-const HITS = [A.three, A.third, A.tastes, A.doesnt, A.results, A.takeA, A.underdose, A.num3, A.nootropics, A.takeB, A.crash, A.got, A.end];
+const HITS = [A.takeA, A.num3, A.takeB, A.end];
 
 const camAt = (t: number) => {
   let i = 0;
@@ -35,15 +36,9 @@ const camAt = (t: number) => {
 };
 const shakeAt = (t: number, f: number) => {
   let amp = 0;
-  for (const h of HITS) if (t >= h && t < h + 0.4) amp = Math.max(amp, 22 * Math.exp(-(t - h) * 11));
+  for (const h of HITS) if (t >= h && t < h + 0.4) amp = Math.max(amp, 7 * Math.exp(-(t - h) * 13));
   return [(hash(f * 2) - 0.5) * 2 * amp, (hash(f * 5 + 1) - 0.5) * 2 * amp];
 };
-const flashAt = (t: number) => {
-  let a = 0;
-  for (const h of HITS) if (t >= h && t < h + 0.2) a = Math.max(a, 0.22 * (1 - (t - h) / 0.2));
-  return a;
-};
-
 const srcFrameAt = (f: number) => {
   const t = f / FPS;
   let i = 0;
@@ -100,11 +95,6 @@ const Grain: React.FC = () => {
 const Vignette: React.FC = () => (
   <AbsoluteFill style={{ background: "radial-gradient(110% 75% at 50% 48%,transparent 42%,rgba(0,0,0,.62) 100%)" }} />
 );
-const Flash: React.FC = () => {
-  const f = useCurrentFrame();
-  const a = flashAt(f / FPS);
-  return a > 0.01 ? <AbsoluteFill style={{ background: `rgba(255,255,255,${a})`, mixBlendMode: "screen" }} /> : null;
-};
 const Dim: React.FC = () => {
   const t = useCurrentFrame() / FPS;
   const a = 0.55 * clamp(t / 0.3) * (1 - clamp((t - A.end + 0.1) / 0.3));
@@ -151,13 +141,19 @@ export const BackGraphics: React.FC = () => (
     {seq(0, A.num1, <HookBack swapAt={fr(A.third)} dur={d(0, A.num1)} />, "hook")}
     {seq(A.num1, A.tastes, <TasteWord dur={d(A.num1, A.tastes)} />, "taste")}
     {seq(A.tastes, A.blitz, <TasteEquation badAt={fr(A.bad - A.tastes)} neqAt={fr(A.doesnt - A.tastes)} goodAt={fr(A.results - A.tastes)} dur={d(A.tastes, A.blitz)} />, "eq")}
-    {seq(A.blitz, A.num2, <TubCard pineAt={fr(A.pine - A.blitz)} dur={d(A.blitz, A.num2)} />, "tub")}
-    {seq(A.num2, A.takeA, <BlendWord awayAt={9999} dur={d(A.num2, A.takeA)} />, "blend1")}
-    {seq(A.takeAend, A.num3, <BlendWord awayAt={fr(A.away - A.takeAend)} dur={d(A.takeAend, A.num3)} />, "blend2")}
+    {seq(A.blitz, A.notcrazy, <TubCard pineAt={fr(A.pine - A.blitz)} dur={d(A.blitz, A.notcrazy)} />, "tub")}
+    {seq(A.notcrazy, A.levelup, <Headline top={280} dur={d(A.notcrazy, A.levelup)} lines={[{ segs: [{ t: "not crazy", size: 96 }] }, { segs: [{ t: "artificial", gold: true, size: 150, mark: "strike", markAt: fr(A.artificial - A.notcrazy) }, { t: "flavoring", size: 96 }], at: fr(A.artificial - A.notcrazy) - 8 }]} />, "art")}
+    {seq(A.levelup, A.num2, <Headline top={290} dur={d(A.levelup, A.num2)} lines={[{ segs: [{ t: "level", size: 120 }, { t: "up", gold: true, size: 150 }] }, { segs: [{ t: "to a taste you actually love", size: 56, dim: true }], at: fr(A.lovetaste - A.levelup) - 10 }]} />, "level")}
+    {seq(A.num2, A.takeA, <BlendWord awayAt={9999} subAt={fr(A.unf - A.num2)} dur={d(A.num2, A.takeA)} />, "blend1")}
+    {seq(A.takeAend, A.num3, <BlendWord awayAt={fr(A.away - A.takeAend)} subAt={9999} index={false} dur={d(A.takeAend, A.num3)} />, "blend2")}
     {seq(A.num3, A.lose, <ReHookBack nootAt={fr(A.nootropics - A.num3)} dur={d(A.num3, A.lose)} />, "rehook")}
-    {seq(A.lose, A.gives, <RepsBack loseAt={fr(0.55)} dur={d(A.lose, A.gives)} />, "reps")}
-    {seq(A.gives, A.takeB, <CrashBack dur={d(A.gives, A.takeB)} />, "crash")}
-    {seq(A.got, A.end, <StackBack totalAt={fr(A["2800"] - A.got)} rowAt={[fr(A.alpha - A.got), fr(A.lion - A.got), fr(A.cordy - A.got)]} tyroAt={fr(A.tyro - A.got)} circleAt={fr(A["2800"] - A.got) + 32} dur={d(A.got, A.end)} />, "stack")}
+    {seq(A.lose, A.killing, <RepsBack loseAt={fr(0.55)} dur={d(A.lose, A.killing)} />, "reps")}
+    {seq(A.killing, A.spikes, <Headline top={290} dur={d(A.killing, A.spikes)} lines={[{ segs: [{ t: "killing your", size: 96 }] }, { segs: [{ t: "gains", gold: true, size: 190, mark: "underline", markAt: fr(A.gains - A.killing) }], at: 6 }]} />, "gains")}
+    {seq(A.spikes, A.takeB, <CrashBack dur={d(A.spikes, A.takeB)} />, "crash")}
+    {seq(A.takeBend, A.got, <TubCard pineAt={0} dur={d(A.takeBend, A.got)} />, "tub2")}
+    {seq(A.got, A.sick, <StackBack totalAt={fr(A["2800"] - A.got)} rowAt={ROWS.map((_, i) => fr([A.alpha, A.lion, A.cordy, A.tyro][i] - A.got))} circleAt={fr(A["2800"] - A.got) + 30} dur={d(A.got, A.sick)} />, "stack")}
+    {seq(A.sick, A.thisis, <Headline top={290} dur={d(A.sick, A.thisis)} lines={[{ segs: [{ t: "sick of", size: 90 }] }, { segs: [{ t: "generic", gold: true, size: 170, mark: "strike", markAt: fr(A.generic - A.sick) }], at: 6 }]} />, "generic")}
+    {seq(A.thisis, A.end, <Headline top={290} dur={d(A.thisis, A.end)} lines={[{ segs: [{ t: "hands down", size: 96 }] }, { segs: [{ t: "the best formula", gold: true, size: 120 }], at: 8 }]} />, "best")}
   </>
 );
 
@@ -190,7 +186,6 @@ export const Reel: React.FC = () => (
     <Captions />
     <Vignette />
     <Grain />
-    <Flash />
     <Sfx />
   </AbsoluteFill>
 );
