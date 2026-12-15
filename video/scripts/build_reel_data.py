@@ -64,16 +64,23 @@ A = {  # graphic anchors (output seconds) taken from word timestamps
     "end": SPEECH - 1.0,
 }
 A = {k: round(v, 3) for k, v in A.items()}
-sfx = [  # (t, file, vol)
-    (A["three"] - 0.02, "hit", 0.9), (A["third"] - 0.02, "hit", 0.8), (A["third"], "glitch", 0.5),
-    (A["num1"] - 0.05, "whoosh", 0.6), (A["tastes"], "hit", 0.6), (A["blitz"] - 0.05, "whoosh", 0.5), (A["blitz"], "ding", 0.6),
-    (A["num2"] - 0.05, "whoosh", 0.6), (A["hide"], "tick", 0.5), (A["underdose"] - 0.03, "stamp", 0.9),
-    (A["num3"] - 1.9, "riser", 0.6), (A["num3"] - 0.04, "hit", 1.0), (A["nootropics"] - 0.05, "whoosh", 0.7),
-    (A["lose"] - 0.02, "whoosh", 0.5), (A["lose"] + 0.55, "glitch", 0.6),
-    (A["gives"], "whoosh", 0.5), (A["crash"] - 0.05, "hit", 0.7),
-    (A["2800"], "ding", 0.6), (A["alpha"], "tick", 0.5), (A["lion"], "tick", 0.5), (A["cordy"] - 0.05, "tick", 0.5),
-    (SPEECH - 1.2, "whoosh", 0.7), (SPEECH - 1.0, "hit", 1.0), (A["doesnt"], "hit", 0.6), (A["results"], "hit", 0.5),
-]
+A["takeA"] = round(A["hide"] - 0.05, 3)          # label takeover in
+A["takeAend"] = round(A["underdose"] + 1.25, 3)  # label takeover out
+A["takeB"] = round(A["crash"] - 0.2, 3)          # crash-graph takeover in
+A["takeBend"] = round(A["crash"] + 1.5, 3)       # crash-graph takeover out
+H = lambda t, v=0.9: [(t - 0.07, "whoosh", v * 0.7), (t, "hit", v)]
+sfx = (
+    H(A["three"]) + H(A["third"], 1.0) + [(A["third"], "glitch", 0.5)]
+    + H(A["num1"], 0.9) + H(A["tastes"], 0.7) + H(A["doesnt"], 0.7) + H(A["results"], 0.8)
+    + H(A["blitz"], 0.8) + [(A["blitz"], "ding", 0.6), (A["pine"], "tick", 0.6), (A["mango"], "tick", 0.6)]
+    + H(A["num2"], 0.9) + H(A["takeA"], 0.9) + [(A["hide"] + i * 0.13, "tick", 0.5) for i in range(5)]
+    + [(A["underdose"] - 0.03, "stamp", 1.0), (A["underdose"] - 0.03, "hit", 1.0)] + H(A["takeAend"], 0.6) + H(A["away"], 0.9)
+    + [(A["num3"] - 1.9, "riser", 0.7)] + H(A["num3"], 1.0) + H(A["nootropics"], 0.9)
+    + H(A["lose"], 0.8) + [(A["lose"] + 0.55, "glitch", 0.7)]
+    + H(A["gives"], 0.7) + H(A["takeB"], 0.9) + [(A["crash"] - 0.03, "stamp", 1.0)] + H(A["takeBend"], 0.5)
+    + H(A["got"], 0.8) + [(A["alpha"], "tick", 0.7), (A["lion"], "tick", 0.7), (A["cordy"] - 0.05, "tick", 0.7)]
+    + H(A["end"], 1.0)
+)
 sfx = [{"t": round(max(0, t), 3), "f": f, "v": v} for t, f, v in sfx]
 json.dump({"fps": FPS, "speech": round(SPEECH, 3), "total": round(TOTAL, 3), "segs": segs, "chunks": chunks, "A": A, "sfx": sfx, "srcEnd": END_OF_SRC}, open("src/reel.json", "w"), indent=1)
 print("speech", round(SPEECH, 2), "total", round(TOTAL, 2), "segments", len(segs), "chunks", len(chunks))
